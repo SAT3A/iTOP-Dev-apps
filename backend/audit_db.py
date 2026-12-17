@@ -3,6 +3,10 @@ import os
 import psycopg
 from psycopg.rows import dict_row
 
+from envfile import load_env
+
+load_env()
+
 
 def database_url():
     port = os.getenv("AUDIT_DB_PORT") or "15432"

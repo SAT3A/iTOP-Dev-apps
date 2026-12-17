@@ -1,5 +1,6 @@
 import logging
 import re
+from contextlib import asynccontextmanager
 from datetime import date
 from typing import Literal
 
@@ -10,11 +11,29 @@ from psycopg.types.json import Jsonb
 from audit_db import connect, lock_audit_state
 from demo_reset import router as demo_reset_router
 from itop import ItopMcp, SourceError
+from policy import service as policy_service
+from policy_api import router as policy_api_router
+from policy_source import router as policy_source_router
 
 
-app = FastAPI(title="iTop DEV Ticket Audit")
-app.include_router(demo_reset_router)
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    try:
+        recovered = policy_service.recover_interrupted_runs()
+        if recovered:
+            logger.warning("%s compile run yang terhenti ditandai FAILED", recovered)
+    except Exception as error:
+        logger.error("Pemulihan compile run dilewati: %s", type(error).__name__)
+    yield
+
+
+app = FastAPI(title="iTop DEV Ticket Audit", lifespan=lifespan)
+app.include_router(demo_reset_router)
+app.include_router(policy_source_router)
+app.include_router(policy_api_router)
 
 
 class Rule(BaseModel):
@@ -115,9 +134,16 @@ def health():
 def list_policies():
     with connect() as db:
         return db.execute("""
-            SELECT p.*, v.id AS active_version_id
-            FROM policies p LEFT JOIN policy_versions v
+            SELECT p.*, v.id AS active_version_id,
+                   l.id AS latest_version_id, l.version_no AS latest_version_no,
+                   l.lifecycle_status AS latest_lifecycle_status
+            FROM policies p
+            LEFT JOIN policy_versions v
               ON v.policy_id = p.id AND v.published_at IS NOT NULL AND v.retired_at IS NULL
+            LEFT JOIN LATERAL (
+                SELECT id, version_no, lifecycle_status FROM policy_versions
+                WHERE policy_id = p.id ORDER BY version_no DESC LIMIT 1
+            ) l ON true
             ORDER BY p.id
         """).fetchall()
 
@@ -178,12 +204,16 @@ def publish_version(version_id: int):
         version = db.execute("SELECT * FROM policy_versions WHERE id = %s", (version_id,)).fetchone()
         if version["published_at"]:
             raise HTTPException(409, "Version already published")
+        if version["source_type"] == "OUTLINE" and version["lifecycle_status"] != "IN_REVIEW":
+            raise HTTPException(409, "Versi dari Outline harus dikompilasi dan di-review sebelum diterbitkan")
         db.execute("""
-            UPDATE policy_versions SET retired_at = now()
+            UPDATE policy_versions SET retired_at = now(), lifecycle_status = 'DEACTIVATED',
+                deactivation_reason = 'SUPERSEDED'
             WHERE policy_id = %s AND published_at IS NOT NULL AND retired_at IS NULL
         """, (policy["id"],))
         return db.execute("""
-            UPDATE policy_versions SET published_at = now() WHERE id = %s RETURNING *
+            UPDATE policy_versions SET published_at = now(), lifecycle_status = 'ACTIVE'
+            WHERE id = %s RETURNING *
         """, (version_id,)).fetchone()
 
 

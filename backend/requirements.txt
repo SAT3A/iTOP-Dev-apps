@@ -4,4 +4,5 @@ sqlalchemy>=2.0,<3
 alembic>=1.14,<2
 psycopg[binary]>=3.2,<4
 httpx>=0.28,<1
-
+boto3>=1.39,<2
+markdown-it-py>=3,<5

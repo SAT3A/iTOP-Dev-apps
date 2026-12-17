@@ -3,4 +3,5 @@
 .env
 __pycache__/
 .pytest_cache/
-
+diagnose_out/
+backups/

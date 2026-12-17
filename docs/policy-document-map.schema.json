@@ -1,0 +1,198 @@
+{
+  "$defs": {
+    "MapConflict": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 500,
+          "minLength": 3,
+          "title": "Description",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/RuleSource"
+          },
+          "maxItems": 10,
+          "minItems": 2,
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "description",
+        "sources"
+      ],
+      "title": "MapConflict",
+      "type": "object"
+    },
+    "MapDuplicate": {
+      "additionalProperties": false,
+      "properties": {
+        "section_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 2,
+          "title": "Section Ids",
+          "type": "array"
+        },
+        "description": {
+          "maxLength": 500,
+          "minLength": 3,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "section_ids",
+        "description"
+      ],
+      "title": "MapDuplicate",
+      "type": "object"
+    },
+    "MapReference": {
+      "additionalProperties": false,
+      "properties": {
+        "from_section_id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "From Section Id",
+          "type": "string"
+        },
+        "to_section_id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "To Section Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 2000,
+          "minLength": 3,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_section_id",
+        "to_section_id",
+        "quote"
+      ],
+      "title": "MapReference",
+      "type": "object"
+    },
+    "MapSection": {
+      "additionalProperties": false,
+      "properties": {
+        "section_id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "classification": {
+          "$ref": "#/$defs/SectionClass"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 3,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "section_id",
+        "classification"
+      ],
+      "title": "MapSection",
+      "type": "object"
+    },
+    "RuleSource": {
+      "additionalProperties": false,
+      "properties": {
+        "section_id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 2000,
+          "minLength": 3,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "section_id",
+        "quote"
+      ],
+      "title": "RuleSource",
+      "type": "object"
+    },
+    "SectionClass": {
+      "description": "Classification in the DocumentMap (a hint for the extractor, not a decision).",
+      "enum": [
+        "REQUIREMENT",
+        "MIXED",
+        "TEMPLATE",
+        "EXAMPLE",
+        "DEFINITION",
+        "INTRODUCTION",
+        "NOT_AUDITABLE",
+        "OTHER"
+      ],
+      "title": "SectionClass",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Result of the global LLM pass over the whole document. A hint for extraction and review, never a source of truth.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/MapSection"
+      },
+      "minItems": 1,
+      "title": "Sections",
+      "type": "array"
+    },
+    "duplicates": {
+      "items": {
+        "$ref": "#/$defs/MapDuplicate"
+      },
+      "title": "Duplicates",
+      "type": "array"
+    },
+    "conflicts": {
+      "items": {
+        "$ref": "#/$defs/MapConflict"
+      },
+      "title": "Conflicts",
+      "type": "array"
+    },
+    "references": {
+      "items": {
+        "$ref": "#/$defs/MapReference"
+      },
+      "title": "References",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "sections"
+  ],
+  "title": "DocumentMap",
+  "type": "object"
+}

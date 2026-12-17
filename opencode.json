@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "amazon-bedrock/deepseek.v3.2",
+  "small_model": "amazon-bedrock/deepseek.v3.2",
+  "provider": {
+    "amazon-bedrock": {
+      "options": {
+        "region": "us-east-1"
+      }
+    }
+  }
+}

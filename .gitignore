@@ -1,1 +1,91 @@
+# =============================================================
+# iTop AI Policy Auditor - .gitignore (root, satu sumber utama)
+# =============================================================
+
+# --- Data runtime lokal (volume Postgres, backup, keluaran diagnosa) ---
+# Berisi data policy nyata dan dump database. JANGAN pernah di-commit.
+data/*
+!data/README.md
+!data/.gitkeep
+
+# Lokasi lama sebelum dipindah ke data/ (tetap di-ignore selama masa transisi)
+backend/backups/
+backend/diagnose_out/
+backups/
+diagnose_out/
+
+# --- Rahasia dan environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+
+# --- Dump / file database ---
+*.dump
+*.sql.gz
+*.bak
+*.sqlite
+*.sqlite3
+
+# --- SOP sumber lokal (bukan bagian repo) ---
 it-operations-ticket-documentation-handover-policy.md
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+.venv/
+.venv*/
+venv/
+backend/venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Node / frontend ---
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+*.tsbuildinfo
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Log dan file sementara ---
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*~
+
+# --- Editor / IDE / OS ---
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Konfigurasi lokal alat bantu / agen coding ---
+.kiro/
+.opencode/
+.claude/
+.codex/
+.cursor/
+.aider*

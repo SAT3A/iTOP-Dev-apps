@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getPolicies, getPolicy, getRunHistory, historyPageSize, statusLabel, ticketStatuses } from './api';
-import type { PolicySummary, Run } from './api';
+import { getRunHistory, historyPageSize, statusLabel, ticketStatuses } from './api';
+import type { Run } from './api';
 
 export const workspaceViews = [
   { id: 'overview', label: 'Overview', symbol: '◫' },
@@ -115,57 +115,4 @@ export function AuditHistory({ onOpenRun }: { onOpenRun: (run: Run) => void }) {
   </section>;
 }
 
-function ActivePolicy({ versionId }: { versionId: number }) {
-  const [policy, setPolicy] = useState<Awaited<ReturnType<typeof getPolicy>>>();
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getPolicy(versionId, undefined, controller.signal).then((version) => {
-      if (!controller.signal.aborted) setPolicy(version);
-    }).catch(() => {
-      if (!controller.signal.aborted) setError(true);
-    });
-    return () => controller.abort();
-  }, [versionId]);
-
-  if (error) return <p role="alert">Versi SOP tidak bisa dimuat.</p>;
-  if (!policy) return <p role="status">Memuat versi SOP…</p>;
-  return <div className="policy-detail">
-    <p>Versi {policy.version.version_no} · {policy.rules.length} rule aktif</p>
-    {policy.sections.map((section) => <details key={section.ticket_status}>
-      <summary>{section.title}</summary>
-      {policy.rules.filter((rule) => rule.ticket_status === section.ticket_status).map((rule) =>
-        <p key={rule.rule_code}><strong>{rule.rule_code}</strong> · {rule.pass_criteria}</p>,
-      )}
-      <pre>{section.guidance}</pre>
-    </details>)}
-  </div>;
-}
-
-export function PolicyManagement() {
-  const [policies, setPolicies] = useState<PolicySummary[]>();
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    const controller = new AbortController();
-    getPolicies(controller.signal).then((items) => {
-      if (!controller.signal.aborted) setPolicies(items);
-    }).catch(() => {
-      if (!controller.signal.aborted) setError(true);
-    });
-    return () => controller.abort();
-  }, []);
-
-  return <section aria-labelledby="policy-title">
-    <header className="view-heading"><h1 id="policy-title">Policy Management</h1></header>
-    {error ? <p role="alert" className="notice error">Daftar SOP tidak bisa dimuat.</p>
-      : !policies ? <p role="status" className="empty">Memuat SOP…</p>
-      : policies.length === 0 ? <p className="empty">Belum ada SOP.</p>
-      : policies.map((policy) => <article key={policy.id} className="policy-record">
-        <h2>{policy.title}</h2>
-        {policy.archived_at ? <p>Diarsipkan</p>
-          : policy.active_version_id ? <ActivePolicy key={policy.active_version_id} versionId={policy.active_version_id} />
-          : <p>Belum ada versi terbit.</p>}
-      </article>)}
-  </section>;
-}
+export { PolicyManagement } from './PolicyManagement';

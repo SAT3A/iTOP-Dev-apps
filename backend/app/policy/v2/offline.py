@@ -7,8 +7,8 @@ override single stages to simulate bad answers. Nothing here calls AWS.
 import json
 import re
 
-from policy.units import has_obligation_cue
-from policy.v2_batching import estimate_tokens
+from app.policy.shared.units import has_obligation_cue
+from app.policy.shared.batching import estimate_tokens
 
 PROHIBITION = re.compile(r"\b(dilarang|tidak boleh|tidak diperbolehkan|jangan|must not|shall not|prohibited)\b", re.I)
 SHOULD = re.compile(r"\b(sebaiknya|disarankan|should)\b", re.I)

@@ -8,7 +8,7 @@ the stored manifest hash. If the source or the parser changed, the units are lis
 
 All text is data from the policy source and must be shown as plain text.
 """
-from policy.units import build_inventory
+from app.policy.shared.units import build_inventory
 
 TEXT_LIMIT = 300
 

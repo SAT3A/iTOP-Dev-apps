@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.contract import REFERENCE_TABLES, VERSION_TRANSITIONS  # noqa: E402
+from app.policy.shared.contract import REFERENCE_TABLES, VERSION_TRANSITIONS  # noqa: E402
 
 try:
     import psycopg
@@ -19,7 +19,7 @@ except ImportError:  # pragma: no cover
 
 
 def connect():
-    from audit_db import database_url
+    from app.db import database_url
 
     return psycopg.connect(database_url(), row_factory=dict_row, connect_timeout=3)
 

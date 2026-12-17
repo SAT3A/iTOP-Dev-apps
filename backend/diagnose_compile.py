@@ -1,6 +1,6 @@
 """Diagnose the compiler V2 stages (CLASSIFY, EXTRACT, ENRICH, OMISSION) one stage at a time, without the UI.
 
-DEFAULT IS OFFLINE: a deterministic stand-in "model" (policy/offline_v2.py, not an LLM) answers from the synthetic fixture
+DEFAULT IS OFFLINE: a deterministic stand-in "model" (app/policy/v2/offline.py, not an LLM) answers from the synthetic fixture
 policy/fixtures/synthetic_v2_policy.md. No network, no .env, no AWS. Use it to see batches, call counts and the ledger.
 
 LIVE (owner only): add --live. This sends the policy text to Amazon Bedrock with the models of backend/.env and costs money.
@@ -36,10 +36,10 @@ def load_markdown(args):
     if args.file:
         return Path(args.file).read_text(encoding="utf-8-sig"), f"file {Path(args.file).name}"
     if args.version_id or args.pipeline == "v1":
-        from envfile import load_env
+        from app.envfile import load_env
 
         load_env()
-        from audit_db import connect
+        from app.db import connect
 
         with connect() as db:
             if args.version_id:
@@ -75,7 +75,7 @@ def parse_units_spec(inventory, spec):
 
 def sections_of_old_batches(src, count):
     """Sections of the first `count` batches of the v1 batching (what the old diagnose replayed)."""
-    from policy.bedrock_extractor import make_batches
+    from app.policy.bedrock.extractor import make_batches
 
     return {section_id for batch in make_batches(src)[:count] for section_id in batch}
 
@@ -131,7 +131,7 @@ def final_view(pipeline, stages, scope):
 
 
 def scoped_counts(ledger, scope):
-    from policy.v2_assemble import STATES
+    from app.policy.v2.assemble import STATES
 
     entries = {k: e for k, e in ledger.entries.items() if scope is None or k in scope}
     by_state = {state: 0 for state in STATES}
@@ -151,7 +151,7 @@ def percentile(values, fraction):
 
 
 def cue_words(text):
-    from policy.assemble import OBLIGATION_WORDS
+    from app.policy.shared.assemble import OBLIGATION_WORDS
 
     return sorted({match.group(0).lower() for match in OBLIGATION_WORDS.finditer(text)})
 
@@ -297,20 +297,20 @@ def print_report(args, pipeline, stages, seconds, mode, scope=None, view=None):
 
 
 def run_v2(args):
-    from policy.bedrock_config import BedrockConfig, BedrockConfigError, load_v2_settings
-    from policy.extractors import ExtractorError
-    from policy.splitter import split_markdown
-    from policy.units import build_inventory
-    from policy.v2_runner import V2Pipeline
+    from app.policy.bedrock.config import BedrockConfig, BedrockConfigError, load_v2_settings
+    from app.policy.bedrock.extractors import ExtractorError
+    from app.policy.shared.splitter import split_markdown
+    from app.policy.shared.units import build_inventory
+    from app.policy.v2.runner import V2Pipeline
 
     markdown, source = load_markdown(args)
     src = split_markdown(markdown)
     if args.live:
-        from envfile import load_env
+        from app.envfile import load_env
 
         load_env()
-        from policy.bedrock_config import load_config
-        from policy.bedrock_extractor import make_client
+        from app.policy.bedrock.config import load_config
+        from app.policy.bedrock.extractor import make_client
 
         try:
             config, settings = load_config(), load_v2_settings()
@@ -323,7 +323,7 @@ def run_v2(args):
         print("PERINGATAN: mode --live mengirim isi dokumen ke Amazon Bedrock dan menimbulkan biaya.")
         print(f"jawaban mentah disimpan di {OUT} (berisi teks policy, jangan dibagikan)\n")
     else:
-        from policy.offline_v2 import OfflineV2Client
+        from app.policy.v2.offline import OfflineV2Client
 
         config = BedrockConfig(region="offline", pool=("offline-fixture",))
         settings, client, mode = load_v2_settings({}), OfflineV2Client(), "OFFLINE, model tiruan"
@@ -369,16 +369,16 @@ def run_v1(args):
     """The old EXTRACT diagnosis: one call per v1 batch, live only."""
     if not args.live:
         sys.exit("--pipeline v1 hanya berjalan dengan --live (memanggil Bedrock). Gunakan --pipeline v2 untuk replay offline.")
-    from envfile import load_env
+    from app.envfile import load_env
 
     load_env()
-    from policy.assemble import normalize_output
-    from policy.bedrock_config import BedrockConfigError, load_config
-    from policy.bedrock_extractor import BedrockCallError, BedrockExtractor, make_batches, make_client
-    from policy.contract import CompileOutput
-    from policy.extractors import HeuristicExtractor
-    from policy.prompts import extract_prompt, extract_system
-    from policy.splitter import split_markdown
+    from app.policy.shared.assemble import normalize_output
+    from app.policy.bedrock.config import BedrockConfigError, load_config
+    from app.policy.bedrock.extractor import BedrockCallError, BedrockExtractor, make_batches, make_client
+    from app.policy.shared.contract import CompileOutput
+    from app.policy.bedrock.extractors import HeuristicExtractor
+    from app.policy.legacy.prompts import extract_prompt, extract_system
+    from app.policy.shared.splitter import split_markdown
 
     try:
         config = load_config()

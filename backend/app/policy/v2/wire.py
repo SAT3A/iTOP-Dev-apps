@@ -11,7 +11,7 @@ enum is small, "not applicable" is an empty array / empty string / a sentinel en
 union-typed properties, so the schemas stay far below Bedrock's limits (12 optional properties, 16 unions).
 
 The Pydantic models are the strict side. They validate ONE ITEM at a time, so one bad item never rejects its siblings:
-bounds, enums and patterns here; references (unit ids, anchors, batch membership) in policy/units_check.py.
+bounds, enums and patterns here; references (unit ids, anchors, batch membership) in app/policy/v2/units_check.py.
 """
 import json
 from enum import StrEnum
@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 SCHEMA_VERSION_V2 = "2.0"
 UNIT_ID_PATTERN = r"^U\d{6,}$"
-KEY_MAX_CHARS = 200            # the model's local_key is only a handle: the backend normalises it (units_check.normalize_key)
+KEY_MAX_CHARS = 200            # the model's local_key is only a handle: the backend normalises it (app.policy.v2.units_check.normalize_key)
 ANCHOR_MAX_CHARS = 2000
 
 

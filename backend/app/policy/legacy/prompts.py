@@ -6,7 +6,7 @@ the model is just policy text to be classified.
 """
 import json
 
-from policy.registry import CONDITION_FIELDS, EVIDENCE_SOURCES, VALIDATORS
+from app.policy.shared.registry import CONDITION_FIELDS, EVIDENCE_SOURCES, VALIDATORS
 
 PROMPT_VERSION = "bedrock-4"
 

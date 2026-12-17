@@ -8,7 +8,7 @@ import json
 from psycopg.types.json import Jsonb
 
 from policy.service import set_actor
-from policy.splitter import split_markdown
+from app.policy.shared.splitter import split_markdown
 
 
 class PersistError(Exception):

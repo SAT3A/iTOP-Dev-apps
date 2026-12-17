@@ -6,8 +6,8 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from policy.assemble import squash
-from policy.registry import CONDITION_FIELDS, EVIDENCE_SOURCES, VALIDATORS, catalog, validate_validator
+from app.policy.shared.assemble import squash
+from app.policy.shared.registry import CONDITION_FIELDS, EVIDENCE_SOURCES, VALIDATORS, catalog, validate_validator
 
 ENRICH_PROMPT_VERSION = "full-document-v3-enrich-1"
 ENRICH_SCHEMA_VERSION = "3.0"
@@ -188,8 +188,8 @@ def _fallback(key, error):
 def enrich_candidates(candidates, grounded, config, client, settings=None, *, progress=None, clock=None, sleep=None,
                       usage=None, call=None, batch_size=None):
     """Enrich (candidate, GroundedRule) pairs. `call` may be supplied by the compiler's budgeted call manager."""
-    from policy.bedrock_extractor import BedrockCallError
-    from policy.bedrock_config import V2Settings
+    from app.policy.bedrock.extractor import BedrockCallError
+    from app.policy.bedrock.config import V2Settings
 
     settings = settings or V2Settings()
     clock, sleep = clock or time.time, sleep or time.sleep
@@ -273,7 +273,7 @@ def enrich_candidates(candidates, grounded, config, client, settings=None, *, pr
 
 
 def _standalone_call(config, client, settings, progress, usage, clock, sleep, batch, attempt, prompt):
-    from policy.bedrock_extractor import BedrockCallError
+    from app.policy.bedrock.extractor import BedrockCallError
     models = list(config.chain("ENRICH"))
     for model in models:
         transient = 0

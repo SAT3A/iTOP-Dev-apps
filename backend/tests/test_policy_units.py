@@ -1,4 +1,4 @@
-"""Unit inventory (policy/units.py): invariants, offsets, structure. Synthetic fixture only; no SOP content."""
+"""Unit inventory (app/policy/shared/units.py): invariants, offsets, structure. Synthetic fixture only; no SOP content."""
 import dataclasses
 import sys
 import unittest
@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.splitter import split_markdown  # noqa: E402
-from policy.units import (  # noqa: E402
+from app.policy.shared.splitter import split_markdown  # noqa: E402
+from app.policy.shared.units import (  # noqa: E402
     MAX_UNIT_CHARS, build_inventory, find_gaps, has_obligation_cue, sentence_spans, verify_inventory,
 )
 

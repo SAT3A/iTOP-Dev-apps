@@ -7,16 +7,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v2_support import OfflineV2Client, default_classify, default_enrich, default_extract, run  # noqa: E402
 
-from policy.assemble import build_plan, normalize_output  # noqa: E402
-from policy.contract import NotRequirementReason  # noqa: E402
-from policy.prompts import (  # noqa: E402
+from app.policy.shared.assemble import build_plan, normalize_output  # noqa: E402
+from app.policy.shared.contract import NotRequirementReason  # noqa: E402
+from app.policy.legacy.prompts import (  # noqa: E402
     PROMPT_VERSION_V2, classify_system, extract_system_v2, omission_system_v2,
 )
-from policy.source_check import validate_compile_output  # noqa: E402
-from policy.splitter import split_markdown  # noqa: E402
-from policy.units import build_inventory  # noqa: E402
-from policy.v2_assemble import NOT_REQUIREMENT_REASON  # noqa: E402
-from policy.wire_v2 import ReasonCode  # noqa: E402
+from app.policy.legacy.source_check import validate_compile_output  # noqa: E402
+from app.policy.shared.splitter import split_markdown  # noqa: E402
+from app.policy.shared.units import build_inventory  # noqa: E402
+from app.policy.v2.assemble import NOT_REQUIREMENT_REASON  # noqa: E402
+from app.policy.v2.wire import ReasonCode  # noqa: E402
 
 MD2 = """# Dokumen Uji Kualitas
 
@@ -292,7 +292,7 @@ class InheritedObligationTest(unittest.TestCase):
 
     def test_omission_input_carries_the_inherited_chain(self):
         pipe, client, result = go(self.overrides(self.specs()))
-        from policy.offline_v2 import sections_of
+        from app.policy.v2.offline import sections_of
 
         call = next(c for c in client.calls if c["schema_name"] == "OmissionOutput")
         units = sections_of(call["prompt"])["units"]
@@ -372,7 +372,7 @@ class SelfContainedRequirementTest(unittest.TestCase):
 
 class V1StillWorksTest(unittest.TestCase):
     def test_v1_prompt_version_and_contract_are_untouched(self):
-        from policy.prompts import PROMPT_VERSION
+        from app.policy.legacy.prompts import PROMPT_VERSION
 
         self.assertEqual(PROMPT_VERSION, "bedrock-4")
 

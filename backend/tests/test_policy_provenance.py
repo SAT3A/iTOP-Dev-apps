@@ -1,4 +1,4 @@
-"""Inherited-obligation provenance in the review package (policy/provenance.py, service.attach_basis / get_review).
+"""Inherited-obligation provenance in the review package (app/policy/v2/provenance.py, service.attach_basis / get_review).
 Synthetic document and fake database rows only; the real database is not touched."""
 import copy
 import json
@@ -12,8 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_policy_v2_quality as q  # noqa: E402
 
 from policy import service  # noqa: E402
-from policy.provenance import TEXT_LIMIT, build_basis  # noqa: E402
-from policy.units import build_inventory  # noqa: E402
+from app.policy.v2.provenance import TEXT_LIMIT, build_basis  # noqa: E402
+from app.policy.shared.units import build_inventory  # noqa: E402
 
 
 def v2_report():

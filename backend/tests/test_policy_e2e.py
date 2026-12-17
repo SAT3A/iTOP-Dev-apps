@@ -32,7 +32,7 @@ class CompilerEndToEndTest(unittest.TestCase):
     def setUpClass(cls):
         if psycopg is None:
             raise unittest.SkipTest("psycopg is not installed")
-        from audit_db import connect
+        from app.db import connect
 
         cls.connect = staticmethod(connect)
         try:
@@ -124,12 +124,12 @@ class CompilerEndToEndTest(unittest.TestCase):
         self.assertIsNotNone(run_id)
 
     def test_unavailable_extractor_leaves_the_version_in_draft(self):
-        from policy.extractors import ExtractorUnavailable
+        from app.policy.bedrock.extractors import ExtractorUnavailable
 
         import os
         from unittest import mock
 
-        # Hermetic: backend/.env is loaded into os.environ when audit_db is imported, so a configured machine would not raise.
+        # Hermetic: backend/.env is loaded into os.environ when app.db is imported, so a configured machine would not raise.
         # The loader only fills variables that are absent; empty strings count as set and are treated as unconfigured.
         unconfigured = {name: "" for name in (
             "BEDROCK_REGION", "BEDROCK_MODEL_IDS", "BEDROCK_MODEL_ID", "BEDROCK_MODEL_MAP", "BEDROCK_MODEL_EXTRACT",

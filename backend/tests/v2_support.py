@@ -6,12 +6,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.bedrock_config import BedrockConfig, V2Settings  # noqa: E402
-from policy.offline_v2 import OfflineV2Client, default_classify, default_enrich, default_extract, reply  # noqa: E402
-from policy.splitter import split_markdown  # noqa: E402
-from policy.units import build_inventory  # noqa: E402
-from policy.v2_batching import build_batch  # noqa: E402
-from policy.v2_runner import V2Pipeline  # noqa: E402
+from app.policy.bedrock.config import BedrockConfig, V2Settings  # noqa: E402
+from app.policy.v2.offline import OfflineV2Client, default_classify, default_enrich, default_extract, reply  # noqa: E402
+from app.policy.shared.splitter import split_markdown  # noqa: E402
+from app.policy.shared.units import build_inventory  # noqa: E402
+from app.policy.shared.batching import build_batch  # noqa: E402
+from app.policy.v2.runner import V2Pipeline  # noqa: E402
 
 FIXTURE = Path(__file__).resolve().parents[1] / "policy" / "fixtures" / "synthetic_v2_policy.md"
 MD = FIXTURE.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -58,7 +58,7 @@ def only(stage_default, **fixed):
 
 
 def payload_targets(prompt):
-    from policy.offline_v2 import sections_of
+    from app.policy.v2.offline import sections_of
 
     units = sections_of(prompt)["units"]
     targets = units.get("targets", units.get("units", []))

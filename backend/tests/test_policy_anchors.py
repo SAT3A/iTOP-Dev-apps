@@ -1,4 +1,4 @@
-"""Markdown-aware anchors (policy/anchors.py): presentational markup is ignored, technical characters are not. Offline."""
+"""Markdown-aware anchors (app/policy/shared/anchors.py): presentational markup is ignored, technical characters are not. Offline."""
 import dataclasses
 import sys
 import unicodedata
@@ -8,10 +8,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import v2_support  # noqa: E402,F401
 
-from policy.anchors import MIN_ALNUM, resolve_anchor, unit_plain, verify_anchor  # noqa: E402
-from policy.units import build_inventory  # noqa: E402
-from policy.units_check import check_extract  # noqa: E402
-from policy.v2_batching import build_batch  # noqa: E402
+from app.policy.shared.anchors import MIN_ALNUM, resolve_anchor, unit_plain, verify_anchor  # noqa: E402
+from app.policy.shared.units import build_inventory  # noqa: E402
+from app.policy.v2.units_check import check_extract  # noqa: E402
+from app.policy.shared.batching import build_batch  # noqa: E402
 
 
 def inventory_of(*paragraphs, heading="## Bagian\n\n"):

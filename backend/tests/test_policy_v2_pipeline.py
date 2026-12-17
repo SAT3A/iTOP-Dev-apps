@@ -14,16 +14,16 @@ from v2_support import (  # noqa: E402
     reply, run, settings, truncated,
 )
 
-from policy.assemble import build_plan, normalize_output  # noqa: E402
-from policy.bedrock_config import BedrockConfig, BedrockConfigError, load_config, load_v2_settings, pipeline_name  # noqa: E402
-from policy.bedrock_extractor import BedrockCallError, BedrockExtractor, BedrockRuntimeClient, build_bedrock_extractor  # noqa: E402
-from policy.extractors import ExtractorError, ExtractorUnavailable  # noqa: E402
-from policy.offline_v2 import sections_of  # noqa: E402
-from policy.prompts import PROMPT_VERSION, PROMPT_VERSION_V2  # noqa: E402
-from policy.source_check import validate_compile_output  # noqa: E402
-from policy.splitter import split_markdown  # noqa: E402
-from policy.v2_runner import V2Pipeline  # noqa: E402
-from policy.wire_v2 import STAGES  # noqa: E402
+from app.policy.shared.assemble import build_plan, normalize_output  # noqa: E402
+from app.policy.bedrock.config import BedrockConfig, BedrockConfigError, load_config, load_v2_settings, pipeline_name  # noqa: E402
+from app.policy.bedrock.extractor import BedrockCallError, BedrockExtractor, BedrockRuntimeClient, build_bedrock_extractor  # noqa: E402
+from app.policy.bedrock.extractors import ExtractorError, ExtractorUnavailable  # noqa: E402
+from app.policy.v2.offline import sections_of  # noqa: E402
+from app.policy.legacy.prompts import PROMPT_VERSION, PROMPT_VERSION_V2  # noqa: E402
+from app.policy.legacy.source_check import validate_compile_output  # noqa: E402
+from app.policy.shared.splitter import split_markdown  # noqa: E402
+from app.policy.v2.runner import V2Pipeline  # noqa: E402
+from app.policy.v2.wire import STAGES  # noqa: E402
 
 A = key_of("Setiap aktivitas")
 B = key_of("Jangan menulis password")
@@ -228,7 +228,7 @@ class MapAdvisoryTest(unittest.TestCase):
         self.assertEqual(result.report["counts"]["unresolved"], 0)
 
     def test_map_is_skipped_when_the_document_does_not_fit(self):
-        import policy.v2_runner as runner
+        import app.policy.v2.runner as runner
 
         pipe, client = pipeline(map_pass=True)
         pipe.map_fn = lambda src: self.fail("must not be called")
@@ -264,8 +264,8 @@ class LongKeyAndAnchorTest(unittest.TestCase):
 
     def test_a_too_long_but_ambiguous_anchor_is_still_refused(self):
         text = "Hapus berkas lama setiap hari dan arsipkan hasilnya. Hapus berkas lama setiap hari dan arsipkan hasilnya."
-        from policy.anchors import resolve_anchor
-        from policy.units import build_inventory
+        from app.policy.shared.anchors import resolve_anchor
+        from app.policy.shared.units import build_inventory
         inventory = build_inventory("## A\n\n" + text + "\n")
         unit = next(u for u in inventory.units if u.kind == "paragraph")
         refused = resolve_anchor("Hapus berkas lama setiap hari dan arsipkan hasilnya.", unit, inventory)

@@ -9,18 +9,18 @@ import os
 from types import SimpleNamespace
 
 from psycopg.types.json import Jsonb
-from audit_db import connect
-from policy.assemble import (
+from app.db import connect
+from app.policy.shared.assemble import (
     build_plan, next_rule_number, norm_text, normalize_output, quote_hash, rule_only_ranges, rule_prefix,
 )
-from policy.contract import (
+from app.policy.shared.contract import (
     SCHEMA_VERSION, EvaluationType, FlagType, Obligation, RuleSubject, Severity, compute_flags_from_facts,
 )
-from policy.extractors import ExtractorError, get_extractor
-from policy.provenance import build_basis
-from policy.registry import validate_validator
-from policy.source_check import check_omission, compute_coverage, validate_compile_output, validate_document_map
-from policy.splitter import locate, split_markdown
+from app.policy.bedrock.extractors import ExtractorError, get_extractor
+from app.policy.v2.provenance import build_basis
+from app.policy.shared.registry import validate_validator
+from app.policy.legacy.source_check import check_omission, compute_coverage, validate_compile_output, validate_document_map
+from app.policy.shared.splitter import locate, split_markdown
 
 logger = logging.getLogger(__name__)
 

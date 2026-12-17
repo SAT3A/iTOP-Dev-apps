@@ -1,7 +1,7 @@
 from alembic import context
 from sqlalchemy import create_engine
 
-from audit_db import database_url
+from app.db import database_url
 
 
 url = database_url().replace("postgresql://", "postgresql+psycopg://", 1)

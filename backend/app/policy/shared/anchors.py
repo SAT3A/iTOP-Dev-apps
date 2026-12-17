@@ -22,7 +22,7 @@ from functools import lru_cache
 
 from markdown_it import MarkdownIt
 
-from policy.splitter import locate
+from app.policy.shared.splitter import locate
 
 INLINE = MarkdownIt("commonmark").enable(["table", "strikethrough"])
 ESCAPABLE = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")

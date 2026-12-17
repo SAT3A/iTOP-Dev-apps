@@ -1,4 +1,4 @@
-"""Modal classes (policy/obligations.py) and their use in UNSUPPORTED_OBLIGATION. Synthetic text only."""
+"""Modal classes (app/policy/shared/obligations.py) and their use in UNSUPPORTED_OBLIGATION. Synthetic text only."""
 import sys
 import unittest
 from pathlib import Path
@@ -6,10 +6,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import v2_support  # noqa: E402,F401
 
-from policy.obligations import CLASS_WORDS, added_obligation, modal_classes  # noqa: E402
-from policy.units import build_inventory, has_obligation_cue  # noqa: E402
-from policy.units_check import check_extract  # noqa: E402
-from policy.v2_batching import build_batch  # noqa: E402
+from app.policy.shared.obligations import CLASS_WORDS, added_obligation, modal_classes  # noqa: E402
+from app.policy.shared.units import build_inventory, has_obligation_cue  # noqa: E402
+from app.policy.v2.units_check import check_extract  # noqa: E402
+from app.policy.shared.batching import build_batch  # noqa: E402
 
 
 def verdict(requirement, *sources):

@@ -11,11 +11,11 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from policy.assemble import quote_hash
+from app.policy.shared.assemble import quote_hash
 from policy.full_document_persist import persist_plan
 from policy.full_document_review import approve_rule, attest_document_review, resolve_issue
 from policy.service import set_actor
-from policy.splitter import split_markdown
+from app.policy.shared.splitter import split_markdown
 
 
 SYNTHETIC_MARKDOWN = """# Alpha
@@ -30,7 +30,7 @@ The synthetic record stores a unique gamma marker for review.
 
 
 def connect():
-    from audit_db import database_url
+    from app.db import database_url
     return psycopg.connect(database_url(), row_factory=dict_row, connect_timeout=3)
 
 

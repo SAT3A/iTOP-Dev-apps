@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from policy.contract import RuleSubject
+from app.policy.shared.contract import RuleSubject
 
 
 class _Params(BaseModel):

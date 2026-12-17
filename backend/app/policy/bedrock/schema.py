@@ -1,6 +1,6 @@
 """Translate the contract JSON Schemas into the subset Amazon Bedrock structured outputs accepts.
 
-Why: the contract (policy/contract.py) is written for validation in Python, so it has constraints and optional fields
+Why: the contract (app/policy/shared/contract.py) is written for validation in Python, so it has constraints and optional fields
 Bedrock rejects (documented limits: at most 12 optional properties and 16 union-typed properties per schema, no
 minLength/maxLength/minimum/maximum, minItems only 0 or 1, additionalProperties false on every object, no recursion).
 

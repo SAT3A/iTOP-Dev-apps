@@ -1,6 +1,6 @@
 """Modal (obligation) classes: the ONE place that defines which words count as which kind of obligation.
 
-Used only to police what the MODEL ADDS in a rule's `requirement` (units_check.check_extract, code UNSUPPORTED_OBLIGATION).
+Used only to police what the MODEL ADDS in a rule's `requirement` (app.policy.v2.units_check.check_extract, code UNSUPPORTED_OBLIGATION).
 It is not the obligation-word safeguard of the pipeline: that one (assemble.OBLIGATION_WORDS and units.EXTRA_CUE, which decide
 `Unit.cue`) is unchanged and no cue is added to it here.
 

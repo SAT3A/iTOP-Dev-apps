@@ -1,6 +1,6 @@
 """Compiler V2 orchestration: inventory -> CLASSIFY -> EXTRACT -> ENRICH -> OMISSION -> ledger -> CompileOutput (contract 1.0).
 
-The model only refers to unit ids. Everything it says is validated per item (policy/units_check.py); an item that fails is
+The model only refers to unit ids. Everything it says is validated per item (app/policy/v2/units_check.py); an item that fails is
 retried alone with a short error message, valid items are kept. An answer that is not valid JSON, or was cut by the token limit,
 is never salvaged: the batch is split into smaller batches and asked again.
 
@@ -15,19 +15,19 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from policy.bedrock_config import V2Settings
-from policy.extractors import ExtractorError
-from policy.prompts import (
+from app.policy.bedrock.config import V2Settings
+from app.policy.bedrock.extractors import ExtractorError
+from app.policy.legacy.prompts import (
     PROMPT_VERSION_V2, classify_prompt, classify_system, enrich_prompt, enrich_system, extract_prompt_v2, extract_system_v2,
     omission_prompt_v2, omission_system_v2,
 )
-from policy.units import build_inventory, verify_inventory
-from policy.units_check import (
+from app.policy.shared.units import build_inventory, verify_inventory
+from app.policy.v2.units_check import (
     AcceptedUnresolved, ItemError, check_classify, check_enrich, check_extract, check_omission_items, feedback_lines,
 )
-from policy.v2_assemble import PENDING_REVIEW, Ledger, build_output
-from policy.v2_batching import estimate_tokens, make_batches, restrict_batch, split_batch
-from policy.wire_v2 import EnvelopeError, STAGES, SCHEMA_VERSION_V2, parse_envelope, schema_text, split_items
+from app.policy.v2.assemble import PENDING_REVIEW, Ledger, build_output
+from app.policy.shared.batching import estimate_tokens, make_batches, restrict_batch, split_batch
+from app.policy.v2.wire import EnvelopeError, STAGES, SCHEMA_VERSION_V2, parse_envelope, schema_text, split_items
 
 logger = logging.getLogger(__name__)
 
@@ -374,7 +374,7 @@ class V2Pipeline:
         return entry
 
     def _call(self, ops, model, prompt, batch, attempt):
-        from policy.bedrock_extractor import BedrockCallError
+        from app.policy.bedrock.extractor import BedrockCallError
 
         transient = 0
         while True:

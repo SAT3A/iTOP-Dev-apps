@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 
 from policy.rule_grounding import _quote_for, ground_candidates
-from policy.splitter import split_markdown
+from app.policy.shared.splitter import split_markdown
 
 
 def source_hash(markdown):

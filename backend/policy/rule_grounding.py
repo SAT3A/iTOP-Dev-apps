@@ -3,10 +3,10 @@ import hashlib
 import re
 from dataclasses import dataclass, field, replace
 
-from policy.anchors import resolve_anchor
-from policy.assemble import quote_hash as assemble_quote_hash
-from policy.splitter import split_markdown
-from policy.units import build_inventory
+from app.policy.shared.anchors import resolve_anchor
+from app.policy.shared.assemble import quote_hash as assemble_quote_hash
+from app.policy.shared.splitter import split_markdown
+from app.policy.shared.units import build_inventory
 
 _ELLIPSIS = re.compile(r"(?:\.\.\.|…)")
 _ALNUM = re.compile(r"[\w\d]", re.UNICODE)
@@ -129,7 +129,7 @@ def _find(parts, section_id, inventory):
 def _quote_for(unit, anchor_start, markdown):
     """Extract an exact source slice (Python code-point offsets), max 2000 chars, on source line boundaries.
 
-    The quote hash intentionally uses policy.assemble.quote_hash: SHA-256 of lower-cased, whitespace-collapsed
+    The quote hash intentionally uses app.policy.shared.assemble.quote_hash: SHA-256 of lower-cased, whitespace-collapsed
     quote text, matching the existing database-ready quote convention (not a hash of model-provided text).
     """
     text = markdown[unit.start_offset:unit.end_offset]

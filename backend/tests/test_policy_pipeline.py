@@ -8,16 +8,16 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.assemble import (  # noqa: E402
+from app.policy.shared.assemble import (  # noqa: E402
     assign_rule_ids, build_plan, norm_text, normalize_output, quote_hash, rule_only_ranges, rule_prefix,
 )
-from policy.contract import CompileOutput, FlagType, compute_flags_from_facts  # noqa: E402
-from policy.extractors import (  # noqa: E402
+from app.policy.shared.contract import CompileOutput, FlagType, compute_flags_from_facts  # noqa: E402
+from app.policy.bedrock.extractors import (  # noqa: E402
     ExtractorError, ExtractorUnavailable, HeuristicExtractor, classify_obligation, get_extractor,
 )
-from policy.registry import VALIDATORS, catalog, validate_validator  # noqa: E402
-from policy.source_check import check_omission, validate_compile_output, validate_document_map  # noqa: E402
-from policy.splitter import split_markdown  # noqa: E402
+from app.policy.shared.registry import VALIDATORS, catalog, validate_validator  # noqa: E402
+from app.policy.legacy.source_check import check_omission, validate_compile_output, validate_document_map  # noqa: E402
+from app.policy.shared.splitter import split_markdown  # noqa: E402
 
 BACKEND = Path(__file__).resolve().parents[1]
 FIXTURES = BACKEND / "policy" / "fixtures"

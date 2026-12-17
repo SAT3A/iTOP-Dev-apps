@@ -1,4 +1,4 @@
-"""Extractor interface, the heuristic mock (test double) and the extractor factory. The real one is policy/bedrock_extractor.py.
+"""Extractor interface, the heuristic mock (test double) and the extractor factory. The real one is app/policy/bedrock/extractor.py.
 
 An extractor performs the three model-driven stages of a compile run:
     map()             whole document        -> DocumentMap
@@ -15,9 +15,9 @@ import re
 
 from pydantic import ValidationError
 
-from policy.contract import CompileOutput, DocumentMap, OmissionReport
-from policy.source_check import build_units
-from policy.splitter import locate
+from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport
+from app.policy.legacy.source_check import build_units
+from app.policy.shared.splitter import locate
 
 PROMPT_VERSION = "heuristic-1"
 DEFAULT_EXTRACTOR = "heuristic-mock"
@@ -198,7 +198,7 @@ def get_extractor(name=None):
     if name == DEFAULT_EXTRACTOR:
         return HeuristicExtractor()
     if name == "bedrock":
-        from policy.bedrock_extractor import build_bedrock_extractor
+        from app.policy.bedrock.extractor import build_bedrock_extractor
 
         return build_bedrock_extractor()
     raise ExtractorUnavailable(f"Extractor '{name}' tidak dikenal")

@@ -50,7 +50,7 @@ Set `AUDIT_DEMO_RESET=1` for the local demo to enable the temporary reset endpoi
 Alur: Outline -> versi `DRAFT` -> `POST /policy-versions/{id}/compile` -> `COMPILING` (SPLIT, MAP, EXTRACT, VALIDATE, OMISSION_CHECK) -> `IN_REVIEW` -> `POST /policy-versions/{id}/activate` -> `ACTIVE`.
 
 - Compile berjalan sebagai background task dan bisa dipantau lewat `GET /policy-versions/{id}/review` (`run.stage`). `POST /compile-runs/{id}/cancel` membatalkan. Run yang terhenti saat proses mati ditandai FAILED pada start berikutnya.
-- Extractor dipilih lewat `COMPILER_EXTRACTOR`; default-nya `bedrock` (LLM), sedangkan `heuristic-mock` adalah implementasi deterministik untuk tes. Interface ada di `policy/extractors.py`. Bedrock memerlukan konfigurasi model, region, dan kredensial lokal yang disediakan lewat environment.
+- Extractor dipilih lewat `COMPILER_EXTRACTOR`; default-nya `bedrock` (LLM), sedangkan `heuristic-mock` adalah implementasi deterministik untuk tes. Interface ada di `app/policy/bedrock/extractors.py`. Bedrock memerlukan konfigurasi model, region, dan kredensial lokal yang disediakan lewat environment.
 - Review: `PATCH /policy-rules/{id}`, `POST /policy-rules/{id}/review`, `POST /policy-versions/{id}/rules/bulk-review`, `POST /policy-versions/{id}/rules` (rule manual), `POST /policy-versions/{id}/not-requirements`, `POST /policy-unresolved/{id}/resolve`.
 - Aktivasi ditolak (HTTP 409) selama ada flag penghalang. Aktivasi menonaktifkan versi aktif sebelumnya (SUPERSEDED).
 - Identitas admin sementara: header `X-Actor`, atau `AUDIT_DEV_ACTOR`. Belum ada auth.
@@ -66,7 +66,7 @@ Alur: Outline -> versi `DRAFT` -> `POST /policy-versions/{id}/compile` -> `COMPI
 3. `python check_bedrock.py` mengetes setiap model di daftar dengan satu permintaan kecil.
 4. Restart uvicorn, lalu Compile dari UI.
 
-Cara kerja: tiga tahap model (MAP, EXTRACT per batch section, OMISSION_CHECK). Jawaban diminta mengikuti schema "wire" (`policy/bedrock_schema.py`, terjemahan dari kontrak sesuai batas Bedrock), lalu divalidasi penuh dengan kontrak dan pemeriksa kutipan. Jawaban yang gagal dikirim ulang ke model yang sama dengan pesan kesalahannya (maksimal 2 kali), lalu model cadangan, lalu run gagal. Throttling dicoba ulang dengan jeda; error autentikasi menghentikan run. Pemakaian token dan model per panggilan disimpan di `compile_runs.validation_report.llm`. Panggilan pertama dengan schema baru bisa sekitar 90 detik (kompilasi grammar), read timeout klien 180 detik.
+Cara kerja: tiga tahap model (MAP, EXTRACT per batch section, OMISSION_CHECK). Jawaban diminta mengikuti schema "wire" (`app/policy/bedrock/schema.py`, terjemahan dari kontrak sesuai batas Bedrock), lalu divalidasi penuh dengan kontrak dan pemeriksa kutipan. Jawaban yang gagal dikirim ulang ke model yang sama dengan pesan kesalahannya (maksimal 2 kali), lalu model cadangan, lalu run gagal. Throttling dicoba ulang dengan jeda; error autentikasi menghentikan run. Pemakaian token dan model per panggilan disimpan di `compile_runs.validation_report.llm`. Panggilan pertama dengan schema baru bisa sekitar 90 detik (kompilasi grammar), read timeout klien 180 detik.
 
 Belum pernah dijalankan terhadap Bedrock. Tes `test_policy_bedrock*.py` memakai klien palsu.
 

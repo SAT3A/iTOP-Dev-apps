@@ -6,18 +6,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.bedrock_config import BedrockConfig  # noqa: E402
-from policy.bedrock_extractor import (  # noqa: E402
+from app.policy.bedrock.config import BedrockConfig  # noqa: E402
+from app.policy.bedrock.extractor import (  # noqa: E402
     BedrockCallError, BedrockExtractor, make_batches, merge_batches,
 )
-from policy.bedrock_schema import to_wire_schema  # noqa: E402
-from policy.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
-from policy.extractors import ExtractorError, HeuristicExtractor  # noqa: E402
-from policy.prompts import (  # noqa: E402
+from app.policy.bedrock.schema import to_wire_schema  # noqa: E402
+from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
+from app.policy.bedrock.extractors import ExtractorError, HeuristicExtractor  # noqa: E402
+from app.policy.legacy.prompts import (  # noqa: E402
     DATA_RULES, MAP_SYSTEM, OMISSION_SYSTEM, extract_prompt, extract_system, feedback_prompt, render_document,
 )
-from policy.source_check import validate_compile_output  # noqa: E402
-from policy.splitter import split_markdown  # noqa: E402
+from app.policy.legacy.source_check import validate_compile_output  # noqa: E402
+from app.policy.shared.splitter import split_markdown  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
 
@@ -437,7 +437,7 @@ class PromptTest(unittest.TestCase):
 class RuntimeClientTest(unittest.TestCase):
     def test_request_shape_matches_the_documented_converse_format(self):
         try:
-            from policy.bedrock_extractor import BedrockRuntimeClient
+            from app.policy.bedrock.extractor import BedrockRuntimeClient
             import botocore  # noqa: F401
         except ImportError:
             self.skipTest("botocore is not installed")

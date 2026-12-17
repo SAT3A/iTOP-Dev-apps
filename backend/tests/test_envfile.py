@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from envfile import load_env, parse_env  # noqa: E402
+from app.envfile import load_env, parse_env  # noqa: E402
 
 
 class EnvFileTest(unittest.TestCase):

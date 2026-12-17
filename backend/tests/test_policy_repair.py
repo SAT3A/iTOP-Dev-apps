@@ -7,9 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.assemble import normalize_output, squash  # noqa: E402
-from policy.contract import CompileOutput  # noqa: E402
-from policy.repair import repair_compile_output  # noqa: E402
+from app.policy.shared.assemble import normalize_output, squash  # noqa: E402
+from app.policy.shared.contract import CompileOutput  # noqa: E402
+from app.policy.legacy.repair import repair_compile_output  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
 

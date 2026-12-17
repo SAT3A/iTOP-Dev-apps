@@ -3,7 +3,7 @@ import json
 import re
 from dataclasses import dataclass
 
-from policy.bedrock_extractor import BedrockCallError
+from app.policy.bedrock.extractor import BedrockCallError
 
 
 @dataclass

@@ -5,9 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.bedrock_config import BedrockConfigError, load_config, split_models  # noqa: E402
-from policy.bedrock_schema import MAX_OPTIONAL, MAX_UNIONS, check_wire_schema, schema_stats, to_wire_schema  # noqa: E402
-from policy.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
+from app.policy.bedrock.config import BedrockConfigError, load_config, split_models  # noqa: E402
+from app.policy.bedrock.schema import MAX_OPTIONAL, MAX_UNIONS, check_wire_schema, schema_stats, to_wire_schema  # noqa: E402
+from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
 

@@ -12,7 +12,7 @@ import psycopg
 from psycopg import sql
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from audit_db import database_url
+from app.db import database_url
 
 
 def database_name(url):

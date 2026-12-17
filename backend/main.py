@@ -8,9 +8,9 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.types.json import Jsonb
 
-from audit_db import connect, lock_audit_state
+from app.db import connect, lock_audit_state
 from demo_reset import router as demo_reset_router
-from itop import ItopMcp, SourceError
+from app.integrations.itop import ItopMcp, SourceError
 from policy import service as policy_service
 from policy_api import router as policy_api_router
 from policy_source import router as policy_source_router

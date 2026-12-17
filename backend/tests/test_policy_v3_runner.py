@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from psycopg.types.json import Jsonb
 
-from policy.bedrock_extractor import BedrockCallError, BedrockRuntimeClient, ExtractorUnavailable, make_client
+from app.policy.bedrock.extractor import BedrockCallError, BedrockRuntimeClient, ExtractorUnavailable, make_client
 from policy.full_document_compiler import load_v3_settings
 from policy.full_document_persist import PersistError, persist_plan
 from policy.full_document_runner import run_compile_v3

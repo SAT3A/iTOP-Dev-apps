@@ -8,8 +8,8 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from outline import OutlineClient, OutlineError  # noqa: E402
-from source_text import find_image_refs, make_preview, slugify  # noqa: E402
+from app.integrations.outline import OutlineClient, OutlineError  # noqa: E402
+from app.integrations.source_text import find_image_refs, make_preview, slugify  # noqa: E402
 
 KEY = "ol_api_test_key_value"
 DOC_ID = "c0584876-b33a-4e18-ac22-b01d25a7eb7a"

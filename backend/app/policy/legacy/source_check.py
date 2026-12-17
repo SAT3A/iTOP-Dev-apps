@@ -7,8 +7,8 @@ it belongs to (baseline C3: no rule without a verifiable source).
 import re
 from dataclasses import dataclass, field
 
-from policy.contract import collect_labeled_quotes, map_quotes
-from policy.splitter import FENCE, HEADING, fence_closes, fence_open, locate, split_markdown
+from app.policy.shared.contract import collect_labeled_quotes, map_quotes
+from app.policy.shared.splitter import FENCE, HEADING, fence_closes, fence_open, locate, split_markdown
 
 HR = re.compile(r"^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 CALLOUT = re.compile(r"^[ \t]*:::[\w-]*[ \t]*$")

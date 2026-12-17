@@ -6,9 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.assemble import GUARD_LIMIT, OBLIGATION_WORDS, build_plan  # noqa: E402
-from policy.contract import CompileOutput  # noqa: E402
-from policy.source_check import validate_compile_output  # noqa: E402
+from app.policy.shared.assemble import GUARD_LIMIT, OBLIGATION_WORDS, build_plan  # noqa: E402
+from app.policy.shared.contract import CompileOutput  # noqa: E402
+from app.policy.legacy.source_check import validate_compile_output  # noqa: E402
 
 DOC = """## 1. Satu
 

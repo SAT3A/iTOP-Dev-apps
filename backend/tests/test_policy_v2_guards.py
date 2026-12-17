@@ -13,8 +13,8 @@ from v2_support import (  # noqa: E402
     INV, MD, OfflineV2Client, default_classify, default_extract, key_of, payload_targets, run, settings,
 )
 
-from policy.bedrock_config import BedrockConfig  # noqa: E402
-from policy.bedrock_extractor import BedrockCallError, BedrockExtractor, BedrockRuntimeClient, make_client  # noqa: E402
+from app.policy.bedrock.config import BedrockConfig  # noqa: E402
+from app.policy.bedrock.extractor import BedrockCallError, BedrockExtractor, BedrockRuntimeClient, make_client  # noqa: E402
 
 A = key_of("Setiap aktivitas")
 B = key_of("Jangan menulis password")

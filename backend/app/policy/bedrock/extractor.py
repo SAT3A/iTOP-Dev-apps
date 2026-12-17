@@ -1,4 +1,4 @@
-"""Amazon Bedrock extractor: the real implementation of the extractor interface (policy/extractors.py).
+"""Amazon Bedrock extractor: the real implementation of the extractor interface (app/policy/bedrock/extractors.py).
 
 Per call: pick the model chain of the role, send the prompt with a structured-output schema, validate the answer with the
 FULL contract (the wire schema only shapes the output), feed validation errors back (at most 2 times per model), then fall
@@ -13,16 +13,16 @@ import time
 
 from pydantic import ValidationError
 
-from policy.bedrock_config import BedrockConfigError, load_config, load_v2_settings, pipeline_name
-from policy.bedrock_schema import to_wire_schema
-from policy.contract import CompileOutput, DocumentMap, OmissionReport
-from policy.extractors import ExtractorError, ExtractorUnavailable
-from policy.repair import repair_compile_output
-from policy.prompts import (
+from app.policy.bedrock.config import BedrockConfigError, load_config, load_v2_settings, pipeline_name
+from app.policy.bedrock.schema import to_wire_schema
+from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport
+from app.policy.bedrock.extractors import ExtractorError, ExtractorUnavailable
+from app.policy.legacy.repair import repair_compile_output
+from app.policy.legacy.prompts import (
     MAP_SYSTEM, OMISSION_SYSTEM, PROMPT_VERSION, PROMPT_VERSION_V2, extract_prompt, extract_system, feedback_prompt, map_prompt,
     omission_prompt,
 )
-from policy.source_check import build_units, validate_compile_output, validate_document_map
+from app.policy.legacy.source_check import build_units, validate_compile_output, validate_document_map
 
 logger = logging.getLogger(__name__)
 
@@ -209,7 +209,7 @@ class BedrockExtractor:
         self.progress = None          # callable(dict); the service uses it for heartbeat, progress and cancellation
         self.batch = None
         self.last_problems = []
-        self.pipeline = "v1"          # "v2" = unit based compiler (policy/v2_runner.py); set by build_bedrock_extractor
+        self.pipeline = "v1"          # "v2" = unit based compiler (app/policy/v2/runner.py); set by build_bedrock_extractor
         self.v2_settings = None
 
     @property
@@ -387,8 +387,8 @@ class BedrockExtractor:
         return self._structured("OMISSION", OMISSION_SYSTEM, omission_prompt(src, output), OmissionReport)
 
     def run_v2(self, src, progress=None):
-        """Compiler V2 (unit ids instead of retyped quotes). Returns policy.v2_runner.V2Result; usage is added to self.usage."""
-        from policy.v2_runner import V2Pipeline
+        """Compiler V2 (unit ids instead of retyped quotes). Returns app.policy.v2.runner.V2Result; usage is added to self.usage."""
+        from app.policy.v2.runner import V2Pipeline
 
         pipeline = V2Pipeline(self.config, self.client, self.v2_settings or load_v2_settings(), sleep=self._sleep,
                               progress=progress or self.progress, map_fn=self.map, usage=self.usage)

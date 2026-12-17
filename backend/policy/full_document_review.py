@@ -9,12 +9,12 @@ from datetime import date, datetime
 import psycopg
 from psycopg.types.json import Jsonb
 
-from policy.assemble import assign_rule_ids, quote_hash, rule_prefix
-from policy.contract import Obligation, RuleSubject, Severity
+from app.policy.shared.assemble import assign_rule_ids, quote_hash, rule_prefix
+from app.policy.shared.contract import Obligation, RuleSubject, Severity
 from policy.full_document_persist import get_readiness
 from policy.rule_grounding import ground_candidates
 from policy.service import ServiceError, _resolve_evaluation, set_actor
-from policy.splitter import split_markdown
+from app.policy.shared.splitter import split_markdown
 
 
 class ReviewError(Exception):

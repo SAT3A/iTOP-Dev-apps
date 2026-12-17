@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.contract import (  # noqa: E402
+from app.policy.shared.contract import (  # noqa: E402
     FLAG_BLOCKS_ACTIVATION, REFERENCE_TABLES, VERSION_TRANSITIONS, FlagType,
 )
 

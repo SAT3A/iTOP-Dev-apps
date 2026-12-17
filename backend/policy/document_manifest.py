@@ -4,8 +4,8 @@ import html
 import re
 from urllib.parse import urlsplit, urlunsplit
 
-from policy.splitter import HEADING, fence_closes, fence_open, normalize_newlines, split_markdown
-from policy.v2_batching import estimate_tokens
+from app.policy.shared.splitter import HEADING, fence_closes, fence_open, normalize_newlines, split_markdown
+from app.policy.shared.batching import estimate_tokens
 
 _MARKDOWN_LINK = re.compile(r"(!?)\[([^\]]*)\]\(\s*(<[^>]+>|(?:\\.|[^)])*)\s*\)")
 _HTML_TAG = re.compile(r"<(img|a)\b([^>]*)>", re.IGNORECASE | re.DOTALL)
@@ -76,7 +76,7 @@ def _asset_kind(url, declared_kind):
 def _host_parts(url):
     parsed = urlsplit(url)
     host = (parsed.hostname or "").lower()
-    if parsed.scheme.lower() == "outline" or _OUTLINE_PATH.match(parsed.path or ""):
+    if parsed.scheme.lower() == "app.integrations.outline" or _OUTLINE_PATH.match(parsed.path or ""):
         host_class = "outline_internal"
     elif parsed.scheme or parsed.netloc:
         host_class = "external"

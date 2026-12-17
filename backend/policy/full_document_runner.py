@@ -3,9 +3,9 @@ import os
 
 from psycopg.types.json import Jsonb
 
-from audit_db import connect
-from policy.bedrock_config import load_config
-from policy.bedrock_extractor import make_client
+from app.db import connect
+from app.policy.bedrock.config import load_config
+from app.policy.bedrock.extractor import make_client
 from policy.full_document_compiler import BudgetExceeded, Cancelled, load_v3_settings, run_full_document
 from policy.full_document_persist import fail_run_v3, persist_plan
 from policy.service import set_actor

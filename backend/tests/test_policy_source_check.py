@@ -6,11 +6,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
-from policy.source_check import (  # noqa: E402
+from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
+from app.policy.legacy.source_check import (  # noqa: E402
     build_units, check_omission, validate_compile_output, validate_document_map,
 )
-from policy.splitter import split_markdown  # noqa: E402
+from app.policy.shared.splitter import split_markdown  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
 

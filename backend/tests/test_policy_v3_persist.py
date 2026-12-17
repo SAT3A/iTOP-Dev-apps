@@ -6,7 +6,7 @@ from psycopg.types.json import Jsonb
 from policy.full_document_persist import (
     PersistError, assert_recompile_allowed, clone_draft_version, get_readiness, persist_plan,
 )
-from policy.splitter import split_markdown
+from app.policy.shared.splitter import split_markdown
 from tests.v3_db_support import connect, create_v3_fixture, persist_fixture, require_database_available
 
 

@@ -2,16 +2,16 @@
 
 One bad item rejects only itself. A rule whose primary link points at an unknown unit, a unit outside the batch, a unit that
 was not a target, or carries an anchor that is not found in that unit's text, is rejected alone; its siblings are kept.
-Nothing here asks the model to retype source text: quotes are copied from the units by the backend (policy/v2_assemble.py).
+Nothing here asks the model to retype source text: quotes are copied from the units by the backend (app/policy/v2/assemble.py).
 """
 import json
 import re
 from dataclasses import dataclass, field
 
-from policy.anchors import MAX_CHARS as ANCHOR_MAX_CHARS, resolve_anchor, verify_anchor
-from policy.registry import EVIDENCE_SOURCES
-from policy.obligations import added_obligation
-from policy.wire_v2 import (
+from app.policy.shared.anchors import MAX_CHARS as ANCHOR_MAX_CHARS, resolve_anchor, verify_anchor
+from app.policy.shared.registry import EVIDENCE_SOURCES
+from app.policy.shared.obligations import added_obligation
+from app.policy.v2.wire import (
     ClassifyItem, ConditionKind, ConditionOp, EnrichResult, EvaluationType, ExtractRule, ExtractUnresolved, Label,
     MandatoryProposal, OmissionItem, ReasonCode, SeverityProposal, UNIT_ID_PATTERN, validate_item,
 )
@@ -57,7 +57,7 @@ def feedback_lines(errors):
 # ----------------------------------------------------------------- anchors
 
 def anchor_error(anchor, unit, inventory=None):
-    """(match mode, None) when the anchor is found exactly once in the unit, else (None, message). See policy/anchors.py."""
+    """(match mode, None) when the anchor is found exactly once in the unit, else (None, message). See app/policy/shared/anchors.py."""
     match = resolve_anchor(anchor, unit, inventory)
     return (match.mode, None) if match.ok else (None, match.message)
 
@@ -233,7 +233,7 @@ def check_extract(raw_rules, raw_unresolved, batch, inventory, taken_keys):
             else:
                 support.append(unit_id)
         # An obligation the MODEL ADDS must not exceed its sources (primary, support, everything inherited). Classes of equivalent
-        # words, polarity and strength are defined in policy/obligations.py; this is not the pipeline's obligation-word safeguard.
+        # words, polarity and strength are defined in app/policy/shared/obligations.py; this is not the pipeline's obligation-word safeguard.
         if primary:
             source_keys = set(primary_ids) | set(support)
             for link in primary:

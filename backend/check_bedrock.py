@@ -9,7 +9,7 @@ import re
 import sys
 import time
 
-from envfile import load_env
+from app.envfile import load_env
 
 load_env()
 

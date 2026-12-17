@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.contract import (  # noqa: E402
+from app.policy.shared.contract import (  # noqa: E402
     FLAG_BLOCKS_ACTIVATION, REFERENCE_TABLES, VERSION_TRANSITIONS, CompiledRule, CompileOutput,
     DeactivationReason, DocumentMap, EvaluationType, FlagType, NotRequirementReason, Obligation,
     OmissionReport, PolicyVersionStatus, RuleReview, RuleReviewStatus, RuleSubject, Severity,

@@ -7,8 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import v2_support  # noqa: E402,F401  (sets sys.path for policy.*)
 
-from policy.bedrock_schema import MAX_OPTIONAL, MAX_UNIONS, check_wire_schema, schema_stats  # noqa: E402
-from policy.wire_v2 import (  # noqa: E402
+from app.policy.bedrock.schema import MAX_OPTIONAL, MAX_UNIONS, check_wire_schema, schema_stats  # noqa: E402
+from app.policy.v2.wire import (  # noqa: E402
     EXAMPLES, STAGES, EnvelopeError, ExtractRule, Label, ReasonCode, parse_envelope, schema_text, split_items, validate_item,
 )
 
@@ -88,8 +88,8 @@ class SchemaProbeTest(unittest.TestCase):
             self.assertEqual(actual, expected, stage)
 
     def test_schema_is_small_not_the_whole_domain_model(self):
-        from policy.bedrock_schema import to_wire_schema
-        from policy.contract import CompileOutput
+        from app.policy.bedrock.schema import to_wire_schema
+        from app.policy.shared.contract import CompileOutput
 
         domain_size = len(json.dumps(to_wire_schema(CompileOutput)))
         for stage in STAGES:

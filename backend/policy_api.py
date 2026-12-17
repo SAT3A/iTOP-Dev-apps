@@ -12,14 +12,14 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from audit_db import connect
-from outline import OutlineClient, OutlineError
+from app.db import connect
+from app.integrations.outline import OutlineClient, OutlineError
 from policy import service
-from policy.extractors import ExtractorError
-from policy.contract import (
+from app.policy.bedrock.extractors import ExtractorError
+from app.policy.shared.contract import (
     Applicability, Criteria, EvaluationType, Obligation, RuleSubject, Severity,
 )
-from policy.registry import catalog
+from app.policy.shared.registry import catalog
 from policy.full_document_persist import PersistError, get_readiness
 from policy.full_document_review import (
     ReviewError, activate_version, add_manual_rule as add_v3_manual_rule, approve_rule,

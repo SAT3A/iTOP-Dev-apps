@@ -10,9 +10,9 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from audit_db import connect
-from outline import OutlineClient, OutlineError
-from source_text import find_image_refs, make_preview, slugify
+from app.db import connect
+from app.integrations.outline import OutlineClient, OutlineError
+from app.integrations.source_text import find_image_refs, make_preview, slugify
 
 
 router = APIRouter()
@@ -91,7 +91,7 @@ def import_outline(payload: OutlineImport, response: Response):
     document, markdown = outline_call(fetch)
     digest = hashlib.sha256(markdown.encode("utf-8")).hexdigest()
     meta = {
-        "source": "outline", "document_id": document["id"], "title": document["title"],
+        "source": "app.integrations.outline", "document_id": document["id"], "title": document["title"],
         "url": document["url"], "outline_updated_at": document["updated_at"],
         "fetched_at": datetime.now(timezone.utc).isoformat(),
         "image_refs": find_image_refs(markdown),

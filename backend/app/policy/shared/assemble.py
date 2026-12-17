@@ -9,9 +9,9 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-from policy.contract import CompileOutput, collect_labeled_quotes
-from policy.registry import CONDITION_FIELDS, EVIDENCE_SOURCES, validate_validator
-from policy.splitter import locate, split_markdown
+from app.policy.shared.contract import CompileOutput, collect_labeled_quotes
+from app.policy.shared.registry import CONDITION_FIELDS, EVIDENCE_SOURCES, validate_validator
+from app.policy.shared.splitter import locate, split_markdown
 
 
 OBLIGATION_WORDS = re.compile(

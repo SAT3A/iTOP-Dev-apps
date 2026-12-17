@@ -1,4 +1,4 @@
-"""Per-item validation (policy/units_check.py) and unit/token batching (policy/v2_batching.py). Offline."""
+"""Per-item validation (app/policy/v2/units_check.py) and unit/token batching (app/policy/shared/batching.py). Offline."""
 import sys
 import unittest
 from pathlib import Path
@@ -6,13 +6,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v2_support import INV, batch_for, key_of  # noqa: E402
 
-from policy.units_check import (  # noqa: E402
+from app.policy.v2.units_check import (  # noqa: E402
     ANCHOR_MAX_CHARS, KEY_LIMIT, AcceptedRule, AnchorLink, anchor_error, normalize_key, check_classify, check_enrich, check_extract, check_omission_items,
 )
-from policy.v2_batching import (  # noqa: E402
+from app.policy.shared.batching import (  # noqa: E402
     build_batch, estimate_tokens, make_batches, restrict_batch, split_batch, unit_tokens,
 )
-from policy.wire_v2 import EXAMPLES  # noqa: E402
+from app.policy.v2.wire import EXAMPLES  # noqa: E402
 
 A = key_of("Setiap aktivitas")                      # a target with a cue (section sec-3)
 B = key_of("Jangan menulis password")               # a target in a callout (sec-3)

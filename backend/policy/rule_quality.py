@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass
 
-from policy.obligations import POLARITY, POLICED, STRENGTH, added_obligation, modal_classes
+from app.policy.shared.obligations import POLARITY, POLICED, STRENGTH, added_obligation, modal_classes
 
 _WORD = re.compile(r"\b[\w]+\b", re.UNICODE)
 _LEADING_HEADING_NUMBER = re.compile(r"^\s*(?:(?:\d+(?:\.\d+)*\.?)|(?:[ivxlcdm]+\.?)|(?:[a-z]\)))\s+", re.IGNORECASE)

@@ -2,7 +2,7 @@ import os
 
 from fastapi import APIRouter, HTTPException
 
-from audit_db import connect, lock_audit_state
+from app.db import connect, lock_audit_state
 
 
 router = APIRouter(prefix="/demo/audit-results-reset")

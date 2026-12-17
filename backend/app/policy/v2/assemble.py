@@ -14,10 +14,10 @@ The compatibility quote of a rule is its FIRST primary unit, not a join of sever
 """
 from dataclasses import dataclass, field
 
-from policy.assemble import squash
-from policy.contract import CompileOutput
-from policy.registry import CONDITION_FIELDS
-from policy.units import MAX_UNIT_CHARS
+from app.policy.shared.assemble import squash
+from app.policy.shared.contract import CompileOutput
+from app.policy.shared.registry import CONDITION_FIELDS
+from app.policy.shared.units import MAX_UNIT_CHARS
 
 UNCLASSIFIED = "UNCLASSIFIED"
 PENDING_REVIEW = "PENDING_REVIEW"

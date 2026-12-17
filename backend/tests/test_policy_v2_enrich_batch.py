@@ -7,9 +7,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v2_support import INV, SRC, OfflineV2Client, default_enrich, pipeline  # noqa: E402
 
-from policy.bedrock_schema import MAX_OPTIONAL, MAX_UNIONS, check_wire_schema, schema_stats  # noqa: E402
-from policy.offline_v2 import sections_of  # noqa: E402
-from policy.wire_v2 import ENRICH_SCHEMA, schema_text  # noqa: E402
+from app.policy.bedrock.schema import MAX_OPTIONAL, MAX_UNIONS, check_wire_schema, schema_stats  # noqa: E402
+from app.policy.v2.offline import sections_of  # noqa: E402
+from app.policy.v2.wire import ENRICH_SCHEMA, schema_text  # noqa: E402
 
 
 def enrich_calls(client):

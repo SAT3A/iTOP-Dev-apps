@@ -3,7 +3,7 @@
 Turns the canonical Markdown of one policy snapshot into a list of units that carry stable ids (U000001, U000002, ...).
 The model never retypes a quote: it points at unit ids and the backend copies the text from the unit.
 
-Pure Python (markdown-it-py for the block structure). No LLM, no database. Section ids come from policy/splitter.py, so
+Pure Python (markdown-it-py for the block structure). No LLM, no database. Section ids come from app/policy/shared/splitter.py, so
 `sec-N` stays what the UI already uses.
 
 Invariants checked by verify_inventory():
@@ -20,8 +20,8 @@ from dataclasses import dataclass, field
 import markdown_it
 from markdown_it import MarkdownIt
 
-from policy.assemble import OBLIGATION_WORDS
-from policy.splitter import SplitResult, fence_closes, fence_open, split_markdown
+from app.policy.shared.assemble import OBLIGATION_WORDS
+from app.policy.shared.splitter import SplitResult, fence_closes, fence_open, split_markdown
 
 PARSER_VERSION = f"markdown-it-py-{markdown_it.__version__}+units-1"
 CANONICALIZATION_VERSION = "nl-bom-1"          # BOM removed, CRLF/CR -> LF, nothing else (see splitter.normalize_newlines)
@@ -75,7 +75,7 @@ def sha256_text(text):
 @dataclass(frozen=True)
 class Unit:
     unit_key: str                      # U000001
-    section_id: str                    # sec-N (policy/splitter.py)
+    section_id: str                    # sec-N (app/policy/shared/splitter.py)
     ordinal: int                       # 1-based, document order
     kind: str                          # one of KINDS
     parent_unit_key: str | None

@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from policy.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
+from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 SCHEMAS = {

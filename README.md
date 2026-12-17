@@ -72,7 +72,8 @@ volume as part of routine cleanup. Keep separate backup copies off this machine.
 ## Repository map
 
 - `backend\` — FastAPI, database access, Alembic migrations, policy compiler, tests.
-- `backend\policy\` — contracts, V2 unit pipeline, and FULL_DOCUMENT_V3 modules.
+- `backend\app\` — database/environment helpers, integrations, and shared/Bedrock/legacy/V2 policy packages.
+- `backend\policy\` — service/API and FULL_DOCUMENT_V3 modules retained there during restructuring part 1.
 - `frontend\` — React/Vite application.
 - `docs\` — active V3/API/database references and archived historical documents;
   see [`docs/README.md`](docs/README.md).

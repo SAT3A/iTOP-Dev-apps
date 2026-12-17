@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { request } from './api';
+import { request } from '../../api';
 
 const path = '/demo/audit-results-reset';
 
@@ -33,10 +33,12 @@ export function DemoReset({ disabled, onReset }: { disabled: boolean; onReset: (
   }
 
   if (!enabled) return null;
-  return <div className="demo-reset">
-    <button type="button" disabled={disabled || resetting} onClick={reset}>
-      {resetting ? 'Mereset…' : 'Reset hasil'}
-    </button>
-    {error && <span role="alert">{error}</span>}
-  </div>;
+  return (
+    <div className="demo-reset">
+      <button type="button" disabled={disabled || resetting} onClick={reset}>
+        {resetting ? 'Mereset…' : 'Reset hasil'}
+      </button>
+      {error && <span role="alert">{error}</span>}
+    </div>
+  );
 }

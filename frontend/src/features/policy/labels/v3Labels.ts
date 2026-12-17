@@ -96,9 +96,13 @@ export const resolutionLabels: Record<string, string> = {
 };
 
 export const eventLabels: Record<string, string> = {
-  RULE_APPROVED: 'Rule disetujui', RULE_EDITED: 'Rule diedit', RULE_REJECTED: 'Rule ditolak',
-  RULE_ADDED: 'Rule manual ditambahkan', ISSUE_RESOLVED: 'Issue diselesaikan',
-  DOCUMENT_REVIEW_ATTESTED: 'Review dokumen di-attest', ATTESTATION_REVOKED: 'Attestation dicabut',
+  RULE_APPROVED: 'Rule disetujui',
+  RULE_EDITED: 'Rule diedit',
+  RULE_REJECTED: 'Rule ditolak',
+  RULE_ADDED: 'Rule manual ditambahkan',
+  ISSUE_RESOLVED: 'Issue diselesaikan',
+  DOCUMENT_REVIEW_ATTESTED: 'Review dokumen di-attest',
+  ATTESTATION_REVOKED: 'Attestation dicabut',
 };
 
 export const attentionLabels: Record<string, string> = {

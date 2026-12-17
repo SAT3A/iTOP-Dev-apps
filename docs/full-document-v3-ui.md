@@ -28,7 +28,7 @@ Dokumen ini menjelaskan review FULL_DOCUMENT_V3 di frontend. Versi LEGACY tetap 
 
 ## Label kode dan sumber
 
-Label yang diketahui dipetakan di `frontend/src/v3Labels.ts`. Kode tak dikenal tetap terlihat mentah agar tidak tersembunyi.
+Label yang diketahui dipetakan di `frontend/src/features/policy/labels/v3Labels.ts`. Kode tak dikenal tetap terlihat mentah agar tidak tersembunyi.
 
 - **Issue**: `SOURCE_UNVERIFIED`, `SOURCE_AMBIGUOUS`, `DOCUMENT_SCAN_INCOMPLETE`, `DOCUMENT_TOO_LARGE`, `COMPLETENESS_FINDING`, `CRITERIA_INCOMPLETE`, `NEEDS_VALIDATOR`, `SOURCE_REFS_MISSING`, `OBLIGATION_UNSUPPORTED`, `DUPLICATE_CANDIDATE`, `MODEL_QUESTION`, `CONDITION_UNMAPPED`, `MANUAL`. Sumber kontrak: compiler/persist V3 (`full_document_v3_*`, `full_document_persist.py`) dan kolom `issue_code`.
 - **Blocker**: `NEEDS_VALIDATOR`, `CRITERIA_INCOMPLETE`, `SOURCE_REFS_MISSING`, `OPEN_ISSUES`/`OPEN_ISSUE`, `PROPOSED_RULES`/`RULES_PROPOSED`, `NO_ACTIVE_RULES`, `ATTESTATION_REQUIRED`, `ATTESTATION_STALE_RUN`, `ATTESTATION_STALE_STATE`, `DOCUMENT_SCAN_INCOMPLETE`, `SOURCE_CHANGED`. Sumber otoritatif runtime adalah `readiness.blockers` dari `policy_activation_readiness`; label harus diselaraskan jika function database menambah kode.

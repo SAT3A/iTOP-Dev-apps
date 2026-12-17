@@ -101,10 +101,12 @@ Kirim body itu ke `POST /audit-runs`. Respons HTTP `202` memuat `id`. Poll `GET 
 | [`backend/policy/`](backend/policy/) | Kontrak, pipeline legacy/V2, modul FULL_DOCUMENT_V3, grounding, quality, review, dan persistensi. |
 | [`data/`](data/) | Data Postgres lokal, dump backup, keluaran diagnosis, dan skrip sementara; runtime di-ignore Git. |
 | [`docs/`](docs/README.md) | Indeks dokumen aktif V3 dan arsip historis V2-era. |
-| [`frontend/src/main.tsx`](frontend/src/main.tsx) | Form scope, polling audit, ringkasan, tabel temuan, dan detail tiket. |
-| [`frontend/src/Workspace.tsx`](frontend/src/Workspace.tsx) | Sidebar, routing berbasis hash, dan halaman Policy Management serta Audit History. |
-| [`frontend/src/api.ts`](frontend/src/api.ts), [`frontend/src/DemoReset.tsx`](frontend/src/DemoReset.tsx) | Kontrak API, pagination hasil, dan tombol reset yang terisolasi. |
-| [`frontend/src/styles.css`](frontend/src/styles.css) | Palet desain `#ED7D27`, `#F7F7F7`, `#141414` dan layout responsif. |
+| [`frontend/src/main.tsx`](frontend/src/main.tsx), [`frontend/src/App.tsx`](frontend/src/App.tsx) | Titik masuk dan komponen utama: polling audit dan routing antar layar. |
+| [`frontend/src/features/audit/`](frontend/src/features/audit/) | Form scope, ringkasan, tabel temuan, detail tiket, dan riwayat audit. |
+| [`frontend/src/Workspace.tsx`](frontend/src/Workspace.tsx), [`frontend/src/lib/`](frontend/src/lib/) | Sidebar, routing berbasis hash, dan helper bersama. |
+| [`frontend/src/features/policy/`](frontend/src/features/policy/) | Policy Management, impor Outline, review LEGACY (`reviewLegacy/`), review FULL_DOCUMENT_V3 (`reviewV3/`), dan peta label (`labels/v3Labels.ts`). |
+| [`frontend/src/api/`](frontend/src/api/), [`frontend/src/features/demo/DemoReset.tsx`](frontend/src/features/demo/DemoReset.tsx) | Kontrak API (diekspor lewat `api/index.ts`), pagination hasil, dan tombol reset yang terisolasi. |
+| [`frontend/src/styles/styles.css`](frontend/src/styles/styles.css) | Palet desain `#ED7D27`, `#F7F7F7`, `#141414` dan layout responsif. |
 
 ## Database dan kontrak audit
 

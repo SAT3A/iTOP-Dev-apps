@@ -1,7 +1,8 @@
+ARSIP (V2-era, 2026-12-17): tidak mencerminkan FULL_DOCUMENT_V3
 # Policy Compiler V2, tahap 1: runbook
 
 Status: diimplementasikan di balik `COMPILER_PIPELINE=v2` (bawaan `v1`). Belum pernah dijalankan terhadap Bedrock. Semua tes memakai
-model tiruan offline. Catatan P0a dan keputusan desain ada di `docs/compiler-v2-stage1-notes.md`.
+model tiruan offline. Catatan P0a dan keputusan desain ada di `compiler-v2-stage1-notes.md`.
 
 ## Alur
 

@@ -1,7 +1,0 @@
-.venv/
-.venv313/
-.env
-__pycache__/
-.pytest_cache/
-diagnose_out/
-backups/

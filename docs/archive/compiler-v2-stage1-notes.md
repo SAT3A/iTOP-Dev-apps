@@ -1,3 +1,4 @@
+ARSIP (V2-era, 2026-12-17): tidak mencerminkan FULL_DOCUMENT_V3
 # Policy Compiler V2, Tahap 1: catatan P0a (sebelum coding)
 
 Dibuat dari pembacaan kode aktual `backend/` pada 2026-12-17. Bagian "Perbedaan dengan brief" harus dibaca lebih dulu.
@@ -7,7 +8,7 @@ Dibuat dari pembacaan kode aktual `backend/` pada 2026-12-17. Bagian "Perbedaan 
 | # | Brief | Kenyataan | Tindakan |
 |---|-------|-----------|----------|
 | 1 | venv `backend\.venv313` | Tidak ada di disk. Yang ada `backend\venv` (Python 3.12.10; pydantic 2.14, boto3 1.45). Python 3.13 tidak terpasang. | Semua perintah memakai `backend\venv`. `markdown-it-py` 4.4.0 dipasang ke venv itu. Pemilik perlu `pip install -r requirements.txt` di venv sendiri. |
-| 2 | Semua tes lama harus lolos | Baseline sebelum perubahan: `Ran 159 tests`, `errors=3`, `skipped=4`. Tiga error berasal dari `ReferenceTest.test_checked_in_schemas_match_models` (subtest): file `docs/policy-compile-output.schema.json`, `policy-document-map.schema.json`, `policy-omission-report.schema.json` tidak ada. Tidak terkait V2. | Tidak diperbaiki (di luar lingkup). "Lolos" berarti tidak ada regresi dari baseline ini. |
+| 2 | Semua tes lama harus lolos | Baseline sebelum perubahan: `Ran 159 tests`, `errors=3`, `skipped=4`. Tiga error berasal dari `ReferenceTest.test_checked_in_schemas_match_models` (subtest): file `../policy-compile-output.schema.json`, `../policy-document-map.schema.json`, `../policy-omission-report.schema.json` tidak ada. Tidak terkait V2. | Tidak diperbaiki (di luar lingkup). "Lolos" berarti tidak ada regresi dari baseline ini. |
 | 3 | Graph codebase-memory | Satu-satunya project terindeks adalah `Netops-policy`, bukan repo ini. | Kode dibaca langsung. |
 | 4 | `sec-N` = nomor heading + 1 | `splitter.split_markdown` memberi `sec-0` untuk teks sebelum heading pertama (bila ada), lalu `sec-N` urut per heading H1/H2 di luar code fence. | Tidak diubah. Unit memakai `SplitResult.section_at(offset)`. |
 | 5 | Wire schema dari domain | `bedrock_schema._clean` menjadikan SEMUA properti wajib dari model domain. | Wire V2 ditulis tangan di `wire_v2.py`; `to_wire_schema` tidak dipakai V2 dan tidak diubah. |

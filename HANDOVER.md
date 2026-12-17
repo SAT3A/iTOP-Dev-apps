@@ -4,28 +4,23 @@
 
 OPS AUDIT adalah aplikasi demo untuk memeriksa dokumentasi tiket iTop DEV terhadap SOP operasional. User memilih status tiket, menjalankan audit, lalu membuka ringkasan atau melihat tiket yang melanggar rule. Aplikasi membaca iTop lewat MCP. PostgreSQL menyimpan versi SOP, rules, riwayat audit, dan bukti ringkas untuk tiap keputusan.
 
-**Evaluator saat ini berbasis rule Python.** Nama tombol **Run AI Audit** dan subtitle mengikuti desain produk. Belum ada integrasi model AI, scheduler, audit CMDB, atau pemeriksaan lengkap untuk semua status. Filter status tetap bisa dipakai meskipun status tersebut belum punya rule aktif. **Policy Management** menampilkan versi SOP terbit dan rules. Pembuatan, edit draft, publish, dan arsip SOP tersedia lewat API.
+**Audit tiket saat ini memakai evaluator rule Python; hasil compiler policy tidak otomatis dipakai oleh audit run.** Nama tombol **Run AI Audit** mengikuti desain produk. Pipeline policy dapat memakai Bedrock untuk menyusun kandidat melalui extractor yang dikonfigurasi; itu bukan evaluator LLM untuk tiket. Scheduler, audit CMDB, dan pemeriksaan lengkap untuk semua status belum tersedia.
 
 ## Jalankan di Windows
 
-Prasyarat yang sudah dipakai untuk demo: Docker Desktop, PowerShell, Python 3.13, Node.js 24, dan akses ke endpoint MCP iTop DEV. Jalankan backend dan frontend di terminal terpisah. Docker menyimpan database di volume `audit_data`.
+Prasyarat: Docker Desktop, PowerShell, Python untuk `backend\venv`, dan Node.js untuk frontend. Akses iTop MCP DEV atau AWS Bedrock hanya diperlukan untuk alur yang memanggil layanan tersebut. Jalankan backend dan frontend di terminal terpisah. PostgreSQL memakai bind mount lokal `data\postgres` dari root `compose.yaml`.
 
 ### Backend dan PostgreSQL
 
-Dari root repo, jalankan langkah berikut. Kalau `backend/.venv313` sudah ada, langkah pembuatan virtual environment dan instalasi paket bisa dilewati.
+Jalankan PostgreSQL dari root repo, lalu backend dari direktori `backend`:
 
 ```powershell
+docker compose up -d db
 Set-Location backend
-py -3.13 -m venv .venv313
-& .\.venv313\Scripts\python.exe -m pip install -r requirements.txt
-
-docker compose up -d --wait
-& .\.venv313\Scripts\python.exe -m alembic upgrade head
+& .\venv\Scripts\python.exe -m alembic upgrade head
 ```
 
-Kalau Docker engine belum merespons setelah restart laptop, buka Docker Desktop dan tunggu sampai siap sebelum menjalankan Compose. Jalankan Alembic dari direktori `backend` agar modul database bisa diimpor.
-
-Kalau Python 3.13 dikelola oleh `uv` dan belum muncul di `py -0p`, buat environment dengan `uv venv --python 3.13 .venv313` lalu instal paket dengan `uv pip install --python .venv313/Scripts/python.exe -r requirements.txt`.
+Dependency rentang ada di `backend\requirements.txt`; snapshot versi venv tersedia di `backend\requirements.lock.txt`. Jalankan Alembic dari `backend` agar modul database bisa diimpor. Tunggu Docker Desktop siap sebelum menjalankan Compose.
 
 Siapkan environment variable di terminal backend:
 
@@ -33,14 +28,14 @@ Siapkan environment variable di terminal backend:
 |---|---|
 | `ITOP_MCP_URL` | URL HTTPS MCP iTop **DEV** yang sudah dikonfigurasi untuk proyek ini. |
 | `ITOP_PAT_TOKEN` | PAT dari pengaturan secret yang sudah ada. Hindari memasukkannya ke source, dokumentasi, screenshot, atau log. |
-| `DATABASE_URL` | Opsional. Default mengarah ke PostgreSQL demo dengan database `audit` di `127.0.0.1:15432`. Kredensial database lokal ada di `backend/compose.yaml`. |
+| `DATABASE_URL` | Opsional. Default mengarah ke PostgreSQL lokal, database `audit` di `127.0.0.1:15432`. Jangan menyalin kredensial ke dokumentasi atau laporan. |
 | `AUDIT_DB_PORT` | Opsional. Jika port default direservasi Windows, pilih port yang bebas dan pakai nilai yang sama untuk Compose, Alembic, dan backend. |
 | `AUDIT_DEMO_RESET` | Opsional. Isi `1` untuk mengaktifkan tombol **Reset hasil** pada demo lokal. |
 
 Jalankan API dari `backend`:
 
 ```powershell
-& .\.venv313\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+& .\venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Swagger tersedia di <http://127.0.0.1:8000/docs>. `GET /health` memeriksa proses API, sedangkan `GET /policies` sekaligus menguji koneksi database.
@@ -63,7 +58,7 @@ Lewati langkah ini jika `GET /policies` sudah menunjukkan policy yang dibutuhkan
 
 ```powershell
 # Dari direktori backend
-& .\.venv313\Scripts\python.exe import_policy.py ../it-operations-ticket-documentation-handover-policy.md
+& .\venv\Scripts\python.exe import_policy.py ../it-operations-ticket-documentation-handover-policy.md
 ```
 
 Cek draft melalui `GET /policy-versions/{version_id}`, lalu publish lewat `POST /policy-versions/{version_id}/publish`. Pakai ID yang dicetak oleh import. File [SOP asli](it-operations-ticket-documentation-handover-policy.md) tetap menjadi rujukan lengkap. Import hanya mengambil bagian status §6 sampai §10 dan menyimpannya sebagai lima row per versi.
@@ -102,13 +97,18 @@ Kirim body itu ke `POST /audit-runs`. Respons HTTP `202` memuat `id`. Poll `GET 
 | [`backend/audit_db.py`](backend/audit_db.py) | Koneksi PostgreSQL dan advisory lock untuk start/reset audit. |
 | [`backend/demo_reset.py`](backend/demo_reset.py) | Reset sementara dengan feature flag. |
 | [`backend/import_policy.py`](backend/import_policy.py), [`backend/status_sections.py`](backend/status_sections.py) | Ekstraksi lima bagian status dari Markdown dan import sebagai draft. |
-| [`backend/migrations/versions/`](backend/migrations/versions/) | Migrasi Alembic. Revisi terakhir `0003_audit_scan`. |
+| [`backend/migrations/versions/`](backend/migrations/versions/) | Migrasi Alembic berurutan; head saat ini `0006_full_document_v3`. |
+| [`backend/policy/`](backend/policy/) | Kontrak, pipeline legacy/V2, modul FULL_DOCUMENT_V3, grounding, quality, review, dan persistensi. |
+| [`data/`](data/) | Data Postgres lokal, dump backup, keluaran diagnosis, dan skrip sementara; runtime di-ignore Git. |
+| [`docs/`](docs/README.md) | Indeks dokumen aktif V3 dan arsip historis V2-era. |
 | [`frontend/src/main.tsx`](frontend/src/main.tsx) | Form scope, polling audit, ringkasan, tabel temuan, dan detail tiket. |
 | [`frontend/src/Workspace.tsx`](frontend/src/Workspace.tsx) | Sidebar, routing berbasis hash, dan halaman Policy Management serta Audit History. |
 | [`frontend/src/api.ts`](frontend/src/api.ts), [`frontend/src/DemoReset.tsx`](frontend/src/DemoReset.tsx) | Kontrak API, pagination hasil, dan tombol reset yang terisolasi. |
 | [`frontend/src/styles.css`](frontend/src/styles.css) | Palet desain `#ED7D27`, `#F7F7F7`, `#141414` dan layout responsif. |
 
 ## Database dan kontrak audit
+
+Strategi compiler default adalah `COMPILER_STRATEGY=LEGACY`; `FULL_DOCUMENT_V3` adalah jalur compiler full-document yang lebih baru dan dipilih secara eksplisit. `COMPILER_PIPELINE=v2` mengaktifkan jalur unit ber-ID V2 untuk alur yang mendukungnya. Dokumentasi aktif V3 ada di `docs/full-document-v3-*.md`; dokumen V2-era telah diarsipkan di `docs/archive/`.
 
 | Tabel | Isi |
 |---|---|
@@ -172,4 +172,4 @@ flowchart TD
 - Penambahan rule audit perlu evaluator yang jelas, sumber bukti, dan kontrak UI. Mengganti judul SOP atau teks kriteria belum otomatis mengubah logika Python. Untuk status atau kelas baru, cek kembali OQL dan cakupan rule sebelum menambahkannya ke filter.
 - Audit berjalan di background process FastAPI lokal. Kalau proses mati saat run berjalan, status `running` bisa tertinggal dan menghalangi start/reset berikutnya. Verifikasi dulu apakah proses yang memegang run masih aktif. Recovery otomatis dan antrean persisten belum tersedia.
 - Prioritas pengembangan berikutnya bergantung pada kebutuhan demo. Titik tambah yang sudah jelas adalah akses journal, evaluator status selain Pending, editor SOP di UI, integrasi model AI, serta job terjadwal. Aplikasi lokal ini belum punya auth pengguna. Tombol reset bergantung pada feature flag demo.
-- Saat menyerahkan via Git, cek `git status --short`. Pada saat dokumen ini dibuat, file proyek masih terlihat sebagai untracked. Pastikan snapshot yang dibagikan mencakup source, migrasi, file lock dependency, dan dokumen SOP. Abaikan direktori environment, dependency yang sudah diinstal, build, dan secret.
+- Saat serah terima, cek `git status --short` dan jangan memasukkan secret, dump, keluaran diagnosis, atau virtual environment. Jangan push tanpa arahan maintainer.

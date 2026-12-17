@@ -28,7 +28,7 @@ if ($listener) {
 
 Push-Location $backend
 try {
-    & docker compose up -d --wait db
+    & docker compose -f ..\compose.yaml up -d --wait db
     if ($LASTEXITCODE -ne 0) {
         throw 'Tidak dapat menyalakan/menunggu service database Docker.'
     }

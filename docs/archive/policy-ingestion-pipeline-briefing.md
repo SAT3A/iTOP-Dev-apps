@@ -1,3 +1,4 @@
+ARSIP (V2-era, 2026-12-17): tidak mencerminkan FULL_DOCUMENT_V3
 # Briefing: Policy Ingestion Pipeline iTop AI Policy Auditor
 
 Tanggal dokumen: 17 Desember 2026. Proyek: `auditor-lab` (iTop AI Policy Auditor).

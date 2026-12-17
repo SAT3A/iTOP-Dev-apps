@@ -1,9 +1,9 @@
 """Compare SME labels with what the compiler produced for the sampled units. Read-only and offline.
 
-  python compare_sme.py [--csv diagnose_out/sme_labels_template.csv] [--context diagnose_out/sme_context_v2.json] [--report report.json]
+  python compare_sme.py [--csv ../data/diagnose/sme_labels_template.csv] [--context ../data/diagnose/sme_context_v2.json] [--report report.json]
 
-Inputs: the CSV the SME filled (diagnose_out/sme_labels_template.csv) and the context file written with the sample
-(diagnose_out/sme_context_v2.json: per unit the model label, whether a rule and an omission finding exist). Nothing is called,
+Inputs: the CSV the SME filled (data/diagnose/sme_labels_template.csv) and the context file written with the sample
+(data/diagnose/sme_context_v2.json: per unit the model label, whether a rule and an omission finding exist). Nothing is called,
 nothing is written, no SOP text is printed. If no SME label is filled in, it says so and prints no number.
 
 The numbers describe THIS SAMPLE only. The sample is not random over the document, so they are not rates of the compiler.
@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parent
-OUT = BACKEND / "diagnose_out"
+OUT = BACKEND.parent / "data" / "diagnose"
 LABELS = {"OBLIGATION", "NOT_OBLIGATION", "PURPOSE", "SCOPE", "CONTEXT"}
 YES_NO = {"YA", "TIDAK", "NA", ""}
 PREDICTED_OBLIGATION = {"REQUIREMENT", "MIXED"}

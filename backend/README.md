@@ -1,13 +1,17 @@
 # iTop Audit Backend
 
-FastAPI, PostgreSQL, and Alembic. Run these commands from `backend` with Python 3.13 active.
+FastAPI, PostgreSQL, and Alembic. Commands use the existing `backend\venv` virtual environment.
 
 ```powershell
-python -m pip install -r requirements.txt
-docker compose up -d --wait
-python -m alembic upgrade head
-python import_policy.py ../it-operations-ticket-documentation-handover-policy.md
-python -m uvicorn main:app
+# From repository root:
+docker compose up -d db
+
+# From backend:
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+# For an exact snapshot instead, use: pip install -r requirements.lock.txt
+.\venv\Scripts\python.exe -m alembic upgrade head
+.\venv\Scripts\python.exe import_policy.py ..\it-operations-ticket-documentation-handover-policy.md
+.\venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
 Open Swagger UI at `http://127.0.0.1:8000/docs`. The bundled database is for local development. Set `DATABASE_URL` to a PostgreSQL connection URL to use a different database.
@@ -46,12 +50,12 @@ Set `AUDIT_DEMO_RESET=1` for the local demo to enable the temporary reset endpoi
 Alur: Outline -> versi `DRAFT` -> `POST /policy-versions/{id}/compile` -> `COMPILING` (SPLIT, MAP, EXTRACT, VALIDATE, OMISSION_CHECK) -> `IN_REVIEW` -> `POST /policy-versions/{id}/activate` -> `ACTIVE`.
 
 - Compile berjalan sebagai background task dan bisa dipantau lewat `GET /policy-versions/{id}/review` (`run.stage`). `POST /compile-runs/{id}/cancel` membatalkan. Run yang terhenti saat proses mati ditandai FAILED pada start berikutnya.
-- Extractor dipilih lewat `COMPILER_EXTRACTOR`. Yang tersedia hanya `heuristic-mock`: aturan kata kunci, BUKAN LLM. Interface ada di `policy/extractors.py`; implementasi Bedrock menunggu model ID, region, dan persetujuan keamanan.
+- Extractor dipilih lewat `COMPILER_EXTRACTOR`; default-nya `bedrock` (LLM), sedangkan `heuristic-mock` adalah implementasi deterministik untuk tes. Interface ada di `policy/extractors.py`. Bedrock memerlukan konfigurasi model, region, dan kredensial lokal yang disediakan lewat environment.
 - Review: `PATCH /policy-rules/{id}`, `POST /policy-rules/{id}/review`, `POST /policy-versions/{id}/rules/bulk-review`, `POST /policy-versions/{id}/rules` (rule manual), `POST /policy-versions/{id}/not-requirements`, `POST /policy-unresolved/{id}/resolve`.
 - Aktivasi ditolak (HTTP 409) selama ada flag penghalang. Aktivasi menonaktifkan versi aktif sebelumnya (SUPERSEDED).
 - Identitas admin sementara: header `X-Actor`, atau `AUDIT_DEV_ACTOR`. Belum ada auth.
 - Rule hasil compile BELUM dipakai oleh `POST /audit-runs`. Audit masih memakai tabel `audit_rules` dari pilot.
-- Tes: `python -m unittest discover -s tests`. Tes yang butuh database (`test_policy_schema.py`, `test_policy_e2e.py`) otomatis di-skip jika database atau migrasi 0005 belum ada. `test_policy_e2e.py` meninggalkan policy berjudul `E2E TEST`.
+- Tes: `scripts\test_env.ps1` menjalankan suite pada database disposable terpisah. Tes yang membutuhkan schema terkini perlu migrasi sampai head (`0006_full_document_v3`). `test_policy_e2e.py` meninggalkan policy berjudul `E2E TEST` hanya pada database yang dipakai langsung.
 
 ### Extractor Bedrock
 
@@ -66,22 +70,26 @@ Cara kerja: tiga tahap model (MAP, EXTRACT per batch section, OMISSION_CHECK). J
 
 Belum pernah dijalankan terhadap Bedrock. Tes `test_policy_bedrock*.py` memakai klien palsu.
 
+### FULL_DOCUMENT_V3
+
+Strategi compiler dipilih dengan `COMPILER_STRATEGY`: `LEGACY` adalah default dan
+mempertahankan pipeline yang sudah ada; `FULL_DOCUMENT_V3` mengaktifkan pipeline
+full-document V3. Aktifkan hanya setelah pengujian end-to-end dan persetujuan
+operasional. V3 memindai dokumen penuh, meng-enrich kandidat, memeriksa kelengkapan,
+dan memakai kontrak serta persistensi V3 yang didokumentasikan di `docs/`.
+
+Kontrol opsional V3 di `.env.example` mencakup `COMPILER_COMPLETENESS`, batas token
+`COMPILER_*_MAX_TOKENS`, dan `COMPILER_CONTEXT_WINDOW_TOKENS`. Jalur V3 memakai
+pengaman anggaran/deadline bersama yang tersedia di konfigurasi. Jangan menaruh
+kredensial di file contoh atau dokumentasi.
+
 ### Policy compiler V2 (tahap 1, di balik flag)
-`COMPILER_PIPELINE=v2` memakai inventaris unit ber-ID: model hanya merujuk `unit_id`, backend menyalin kutipan dari teks unit. Bawaan tetap `v1`. Tanpa migrasi baru; ledger dan metrik ada di `compile_runs.validation_report.v2`. Replay offline (tanpa Bedrock): `python diagnose_compile.py`; replay live hanya dengan `--live` oleh pemilik. Runbook, kontrak DTO, variabel `V2_*` dan batasan: `docs/compiler-v2-stage1.md`. Tes: `python -m unittest discover -s tests` (butuh `markdown-it-py`, lihat `requirements.txt`).
+`COMPILER_PIPELINE=v2` memakai inventaris unit ber-ID: model hanya merujuk `unit_id`, backend menyalin kutipan dari teks unit. Bawaan tetap `v1`. Tanpa migrasi baru; ledger dan metrik ada di `compile_runs.validation_report.v2`. Replay offline (tanpa Bedrock): `venv\Scripts\python.exe diagnose_compile.py`; replay live hanya dengan `--live` oleh pemilik. Catatan V2 historis ada di `../docs/archive/compiler-v2-stage1.md`. Tes terisolasi: `scripts\test_env.ps1`.
 
 ### Database lokal dan tes terisolasi
 
-Database lokal `audit` disimpan pada named Docker volume `backend_audit_data` (service `db`, path data PostgreSQL `/var/lib/postgresql/data`). Data bertahan saat container dihentikan/dihapus biasa; jangan menjalankan `docker compose down -v`, karena opsi `-v` menghapus volume Compose beserta database.
+Database lokal `audit` memakai root `compose.yaml` (service `db`) dan bind mount `../data/postgres` ke `/var/lib/postgresql/data`. Jalankan `docker compose up -d db` dari root repo. Data tetap ada saat container dihentikan; jangan menjalankan `docker compose down -v` atau menghapus direktori data.
 
-Jalankan migrasi dan suite tes hanya terhadap database terpisah dengan PowerShell dari folder `backend`: `./scripts/test_env.ps1`. Skrip menyalakan service bila perlu, membuat `audit_test` bila belum ada, lalu mengatur `DATABASE_URL` hanya di proses skrip dan proses anaknya. Skrip menolak menjalankan Alembic/tes jika target bukan `audit_test`.
+Jalankan suite tes terisolasi dengan PowerShell dari folder `backend`: `./scripts/test_env.ps1`. Skrip menyalakan service bila perlu, membuat database sementara `audit_t_<id>`, menerapkan migrasi dan menjalankan tes, lalu menghapus database itu. `DATABASE_URL` dibatasi ke database sementara pada proses tes.
 
-Backup database `audit` dari PowerShell di folder `backend` (gunakan nama file bertimestamp):
-
-```powershell
-New-Item -ItemType Directory -Force .\backups | Out-Null
-docker exec backend-db-1 pg_dump -U audit -d audit -Fc -f /tmp/audit.dump
-docker cp backend-db-1:/tmp/audit.dump .\backups\audit-YYYYMMDD-HHMMSS.dump
-docker exec backend-db-1 rm -f /tmp/audit.dump
-```
-
-Folder `backups/` diabaikan Git karena dump memuat data SOP. Untuk restore, pulihkan lebih dulu ke database kosong terpisah (jangan timpa `audit` tanpa persetujuan pemilik): `docker cp .\backups\<dump> backend-db-1:/tmp/audit.dump`, `docker exec backend-db-1 psql -U audit -d postgres -c "CREATE DATABASE audit_restore"`, lalu `docker exec backend-db-1 pg_restore -U audit -d audit_restore --no-owner /tmp/audit.dump`. Simpan dump di lokasi aman dan hapus salinan sementara di container setelah selesai.
+Backup/restore dan verifikasi hash dijelaskan di [`../data/README.md`](../data/README.md). Simpan dump hanya di `data\backups\`; jangan menyalurkan dump biner melalui stdout PowerShell.

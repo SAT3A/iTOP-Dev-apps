@@ -4,7 +4,7 @@ DEFAULT IS OFFLINE: a deterministic stand-in "model" (policy/offline_v2.py, not 
 policy/fixtures/synthetic_v2_policy.md. No network, no .env, no AWS. Use it to see batches, call counts and the ledger.
 
 LIVE (owner only): add --live. This sends the policy text to Amazon Bedrock with the models of backend/.env and costs money.
-Raw answers are saved to backend/diagnose_out/ (git-ignored; contains policy text, do not share).
+Raw answers are saved to data/diagnose/ (git-ignored; contains policy text, do not share).
 
 Examples (run from backend):
   python diagnose_compile.py                                       # offline, fixture, all stages
@@ -28,7 +28,7 @@ from dataclasses import replace
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parent
-OUT = BACKEND / "diagnose_out"
+OUT = BACKEND.parent / "data" / "diagnose"
 FIXTURE = BACKEND / "policy" / "fixtures" / "synthetic_v2_policy.md"
 
 

@@ -8,7 +8,7 @@ if (-not (Test-Path $python)) {
 
 Push-Location $backend
 try {
-    & docker compose up -d --wait db
+    & docker compose -f ..\compose.yaml up -d --wait db
     if ($LASTEXITCODE -ne 0) {
         throw 'Could not start/wait for the database service.'
     }

@@ -10,10 +10,12 @@ from psycopg.types.json import Jsonb
 from audit_db import connect, lock_audit_state
 from demo_reset import router as demo_reset_router
 from itop import ItopMcp, SourceError
+from ticket_api import router as ticket_router
 
 
 app = FastAPI(title="iTop DEV Ticket Audit")
 app.include_router(demo_reset_router)
+app.include_router(ticket_router)
 logger = logging.getLogger(__name__)
 
 
@@ -109,6 +111,16 @@ def lock_policy(db, policy_id=None, version_id=None):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/tickets/with-attachments")
+def list_tickets_with_attachments():
+    """List tickets with at least one visible attachment across all statuses."""
+    try:
+        with ItopMcp().session() as source:
+            return list(source.tickets_with_attachments())
+    except SourceError as error:
+        raise HTTPException(502, str(error)) from error
 
 
 @app.get("/policies")

@@ -1,0 +1,10 @@
+FROM python:3.13-slim
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr-eng tesseract-ocr-ind tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements.txt requirements-worker.txt ./
+RUN pip install --no-cache-dir -r requirements-worker.txt
+COPY audit_db.py itop.py inventory.py ticket_api.py extraction.py worker.py check_ocr.py ./
+USER 65534:65534
+RUN python -B check_ocr.py
+ENTRYPOINT ["python", "-Bu", "worker.py"]

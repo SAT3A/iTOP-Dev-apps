@@ -14,6 +14,34 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+  worker:
+    profiles: ["extraction"]
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://audit:audit@db:5432/audit
+      ITOP_BASE_URL: ${ITOP_BASE_URL:-https://itopdev.mov.co.id}
+      ITOP_MCP_URL: ${ITOP_MCP_URL:-}
+      ITOP_PAT_TOKEN: ${ITOP_PAT_TOKEN:-}
+      ITOP_REST_TOKEN: ${ITOP_REST_TOKEN:-}
+      ATTACHMENT_MAX_SIZE_MB: ${ATTACHMENT_MAX_SIZE_MB:-25}
+      ATTACHMENT_TEMP_DIR: /tmp
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-eng+ind}
+      OCR_MIN_TEXT_LENGTH: ${OCR_MIN_TEXT_LENGTH:-50}
+      OCR_RENDER_DPI: ${OCR_RENDER_DPI:-300}
+      OMP_THREAD_LIMIT: 2
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    mem_limit: 1536m
+    cpus: 2
+    security_opt:
+      - no-new-privileges:true
 volumes:
   audit_data:
 

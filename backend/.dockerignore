@@ -1,0 +1,10 @@
+*
+!requirements*.txt
+!audit_db.py
+!itop.py
+!inventory.py
+!ticket_api.py
+!extraction.py
+!worker.py
+
+!check_ocr.py

@@ -1,3 +1,4 @@
+import { Attachments } from './Attachments';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -192,7 +193,8 @@ function App() {
   return <div className="app-layout">
     <Sidebar view={view} />
     <main>
-      {view === 'history' ? <AuditHistory onOpenRun={openHistoryResult} />
+      {view === 'attachments' ? <Attachments />
+      : view === 'history' ? <AuditHistory onOpenRun={openHistoryResult} />
       : view === 'policies' ? <PolicyManagement />
       : <>
       {view === 'overview' ? <section className="overview" aria-labelledby="page-title">

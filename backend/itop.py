@@ -20,7 +20,7 @@ class SourceError(Exception):
     pass
 
 
-def parse_listing(body):
+def parse_listing(body, required=("id", "friendlyname", "title")):
     if body.strip() == "Found: 0":
         return 0, []
     header = re.search(r"(?m)^\s*(id, [^\r\n]+)", body)
@@ -29,7 +29,7 @@ def parse_listing(body):
         raise SourceError("MCP returned an unexpected ticket listing")
     lines = [line.strip() for line in body.splitlines() if re.match(r"^\s*\d+,", line)]
     rows = list(csv.DictReader(lines, fieldnames=header[1].split(", "), skipinitialspace=True))
-    if any(None in row or not all(row.get(key) for key in ("id", "friendlyname", "title")) for row in rows):
+    if any(None in row or not all(row.get(key) for key in required) for row in rows):
         raise SourceError("MCP returned an invalid ticket row")
     return int(total[1]), rows
 
@@ -145,25 +145,44 @@ class ItopMcp:
             if not re.fullmatch(r"[A-Z]{1,12}-\d{1,20}", ref):
                 raise ValueError("Invalid ticket reference")
             query += f" AND ref = '{ref}'"
+        for row in self.listing_rows(query, limit=20):
+            if row.get("status") != "pending":
+                raise SourceError("Unexpected ticket status from MCP")
+            detail = self.tool("iTop-get-object-details-from-id", {
+                "object_class": "UserRequest", "object_id": int(row["id"]),
+            })
+            yield row, pending_reason(detail)
+
+    def tickets_with_attachments(self):
+        # Attachment.item_id is polymorphic. Match the concrete class as well.
+        query = (
+            "SELECT Ticket AS t JOIN Attachment AS a ON a.item_id = t.id "
+            "WHERE a.item_class = t.finalclass"
+        )
+        for row in self.listing_rows(query, limit=500):
+            yield {
+                "id": int(row["id"]),
+                "ref": row.get("ref") or row["friendlyname"],
+                "title": row["title"],
+            }
+
+    def listing_rows(self, query, limit, required=("id", "friendlyname", "title")):
         page, seen, expected = 1, set(), None
         while True:
             total, rows = parse_listing(self.tool("iTop-search-any-object-by-oql", {
-                "oql": query, "page": page, "limit": 20,
-            }))
+                "oql": query, "page": page, "limit": limit,
+            }), required)
             if expected is None:
                 expected = total
             if total != expected or (not rows and len(seen) < expected):
-                raise SourceError("Ticket pagination changed during the audit")
+                raise SourceError("Ticket pagination changed during the query")
             for row in rows:
-                if row["id"] in seen or row["status"] != "pending":
-                    raise SourceError("Duplicate ticket or unexpected status from MCP")
+                if row["id"] in seen:
+                    raise SourceError("Duplicate ticket from MCP")
                 seen.add(row["id"])
-                detail = self.tool("iTop-get-object-details-from-id", {
-                    "object_class": "UserRequest", "object_id": int(row["id"]),
-                })
-                yield row, pending_reason(detail)
+                yield row
             if len(seen) == expected:
-                break
+                return
             if len(seen) > expected:
                 raise SourceError("MCP ticket count did not reconcile")
             page += 1

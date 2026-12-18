@@ -108,7 +108,7 @@ def recompile(db, version_id, actor, extractor_name=None):
     last = db.execute("SELECT compiler_strategy FROM compile_runs WHERE policy_version_id = %s "
                       "ORDER BY id DESC LIMIT 1", (version_id,)).fetchone()
     if last and last["compiler_strategy"] == "FULL_DOCUMENT_V3":
-        from policy.full_document_persist import assert_recompile_allowed, clone_draft_version
+        from app.policy.v3.persist import assert_recompile_allowed, clone_draft_version
 
         assert_recompile_allowed(db, version_id)
         cloned = clone_draft_version(db, version_id, actor)
@@ -176,7 +176,7 @@ def run_compile(run_id):
     with connect() as db:
         row = db.execute("SELECT compiler_strategy FROM compile_runs WHERE id = %s", (run_id,)).fetchone()
     if row and row["compiler_strategy"] == "FULL_DOCUMENT_V3":
-        from policy.full_document_runner import run_compile_v3
+        from app.policy.v3.runner import run_compile_v3
         run_compile_v3(run_id)
         return
     holder = {}
@@ -701,7 +701,7 @@ def activate(db, version_id, actor, effective_from=None):
     current = db.execute("SELECT compiler_strategy FROM compile_runs WHERE id = %s AND policy_version_id = %s",
                          (version.get("current_compile_run_id"), version_id)).fetchone()
     if current and current["compiler_strategy"] == "FULL_DOCUMENT_V3":
-        from policy.full_document_review import activate_version
+        from app.policy.v3.review import activate_version
         return activate_version(db, version_id, actor, effective_from)
     db.execute("SELECT id FROM policies WHERE id = %s FOR UPDATE", (version["policy_id"],))
     require_status(version, "IN_REVIEW")

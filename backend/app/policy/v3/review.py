@@ -11,9 +11,9 @@ from psycopg.types.json import Jsonb
 
 from app.policy.shared.assemble import assign_rule_ids, quote_hash, rule_prefix
 from app.policy.shared.contract import Obligation, RuleSubject, Severity
-from policy.full_document_persist import get_readiness
-from policy.rule_grounding import ground_candidates
-from policy.service import ServiceError, _resolve_evaluation, set_actor
+from app.policy.v3.persist import get_readiness
+from app.policy.v3.grounding import ground_candidates
+from app.policy.service import ServiceError, _resolve_evaluation, set_actor
 from app.policy.shared.splitter import split_markdown
 
 

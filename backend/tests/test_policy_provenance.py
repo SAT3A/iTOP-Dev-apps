@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_policy_v2_quality as q  # noqa: E402
 
-from policy import service  # noqa: E402
+from app.policy import service  # noqa: E402
 from app.policy.v2.provenance import TEXT_LIMIT, build_basis  # noqa: E402
 from app.policy.shared.units import build_inventory  # noqa: E402
 
@@ -169,7 +169,7 @@ class AttachBasisTest(unittest.TestCase):
     def test_a_database_problem_never_breaks_the_review(self):
         rows = rule_rows()
         rules = [{"id": r["id"]} for r in rows]
-        with self.assertLogs("policy.service", level="ERROR"):                  # the failure is logged, not raised
+        with self.assertLogs("app.policy.service", level="ERROR"):                  # the failure is logged, not raised
             service.attach_basis(FakeDB(rows, REPORT, fail=True), 3, q.MD2, rules)
         self.assertTrue(all(r["basis"] == [] and r["basis_status"] == "none" for r in rules))
 

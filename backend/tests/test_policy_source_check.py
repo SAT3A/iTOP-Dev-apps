@@ -12,7 +12,7 @@ from app.policy.legacy.source_check import (  # noqa: E402
 )
 from app.policy.shared.splitter import split_markdown  # noqa: E402
 
-FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 
 
 def read(name):

@@ -17,7 +17,7 @@ from app.policy.shared.contract import (  # noqa: E402
 )
 
 BACKEND = Path(__file__).resolve().parents[1]
-FIXTURES = BACKEND / "policy" / "fixtures"
+FIXTURES = BACKEND / "tests" / "fixtures"
 DOCS = BACKEND.parent / "docs"
 
 
@@ -376,7 +376,7 @@ class ReferenceTest(unittest.TestCase):
             with self.subTest(schema=name):
                 checked_in = json.loads(read(DOCS / name))
                 current = model.model_json_schema()
-                self.assertEqual(checked_in, current, "Schema file is stale: run python policy/export_schema.py")
+                self.assertEqual(checked_in, current, "Schema file is stale: run python -m app.cli.export_schema")
 
 
 if __name__ == "__main__":

@@ -648,7 +648,7 @@ class FakeDB:
 
 class ServiceBranchTest(unittest.TestCase):
     def run_service(self, pipeline_name_, client):
-        from policy import service
+        from app.policy import service
 
         extractor = BedrockExtractor(BedrockConfig("r", ("m1",)), client, sleep=lambda s: None)
         extractor.pipeline = pipeline_name_

@@ -2,7 +2,7 @@ import unittest
 
 import hashlib
 
-from policy.document_manifest import assets_summary, build_manifest, verify_snapshot
+from app.policy.v3.manifest import assets_summary, build_manifest, verify_snapshot
 from app.policy.shared.splitter import normalize_newlines
 
 

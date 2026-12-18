@@ -13,7 +13,7 @@ from app.policy.shared.units import build_inventory  # noqa: E402
 from app.policy.shared.batching import build_batch  # noqa: E402
 from app.policy.v2.runner import V2Pipeline  # noqa: E402
 
-FIXTURE = Path(__file__).resolve().parents[1] / "policy" / "fixtures" / "synthetic_v2_policy.md"
+FIXTURE = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "synthetic_v2_policy.md"
 MD = FIXTURE.read_text(encoding="utf-8").replace("\r\n", "\n")
 SRC = split_markdown(MD)
 INV = build_inventory(SRC)

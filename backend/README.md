@@ -10,8 +10,8 @@ docker compose up -d db
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 # For an exact snapshot instead, use: pip install -r requirements.lock.txt
 .\venv\Scripts\python.exe -m alembic upgrade head
-.\venv\Scripts\python.exe import_policy.py ..\it-operations-ticket-documentation-handover-policy.md
-.\venv\Scripts\python.exe -m uvicorn main:app --reload
+.\venv\Scripts\python.exe -m app.cli.import_policy ..\it-operations-ticket-documentation-handover-policy.md
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
 Open Swagger UI at `http://127.0.0.1:8000/docs`. The bundled database is for local development. Set `DATABASE_URL` to a PostgreSQL connection URL to use a different database.
@@ -63,7 +63,7 @@ Alur: Outline -> versi `DRAFT` -> `POST /policy-versions/{id}/compile` -> `COMPI
 
 1. `python -m pip install -r requirements.txt` (boto3 1.39.0 atau lebih baru untuk API key).
 2. Isi di `backend/.env`: `AWS_BEARER_TOKEN_BEDROCK` (atau `AWS_PROFILE`), `BEDROCK_REGION`, `BEDROCK_MODEL_IDS` (pisahkan koma). Opsional: `BEDROCK_MODEL_MAP`, `BEDROCK_MODEL_EXTRACT`, `BEDROCK_MODEL_OMISSION` (peran kosong = model pertama; model lain jadi cadangan berurutan), `BEDROCK_MAX_TOKENS` (bawaan 8000), `BEDROCK_TEMPERATURE` (tidak dikirim bila kosong).
-3. `python check_bedrock.py` mengetes setiap model di daftar dengan satu permintaan kecil.
+3. `python -m app.cli.check_bedrock` mengetes setiap model di daftar dengan satu permintaan kecil.
 4. Restart uvicorn, lalu Compile dari UI.
 
 Cara kerja: tiga tahap model (MAP, EXTRACT per batch section, OMISSION_CHECK). Jawaban diminta mengikuti schema "wire" (`app/policy/bedrock/schema.py`, terjemahan dari kontrak sesuai batas Bedrock), lalu divalidasi penuh dengan kontrak dan pemeriksa kutipan. Jawaban yang gagal dikirim ulang ke model yang sama dengan pesan kesalahannya (maksimal 2 kali), lalu model cadangan, lalu run gagal. Throttling dicoba ulang dengan jeda; error autentikasi menghentikan run. Pemakaian token dan model per panggilan disimpan di `compile_runs.validation_report.llm`. Panggilan pertama dengan schema baru bisa sekitar 90 detik (kompilasi grammar), read timeout klien 180 detik.
@@ -84,7 +84,7 @@ pengaman anggaran/deadline bersama yang tersedia di konfigurasi. Jangan menaruh
 kredensial di file contoh atau dokumentasi.
 
 ### Policy compiler V2 (tahap 1, di balik flag)
-`COMPILER_PIPELINE=v2` memakai inventaris unit ber-ID: model hanya merujuk `unit_id`, backend menyalin kutipan dari teks unit. Bawaan tetap `v1`. Tanpa migrasi baru; ledger dan metrik ada di `compile_runs.validation_report.v2`. Replay offline (tanpa Bedrock): `venv\Scripts\python.exe diagnose_compile.py`; replay live hanya dengan `--live` oleh pemilik. Catatan V2 historis ada di `../docs/archive/compiler-v2-stage1.md`. Tes terisolasi: `scripts\test_env.ps1`.
+`COMPILER_PIPELINE=v2` memakai inventaris unit ber-ID: model hanya merujuk `unit_id`, backend menyalin kutipan dari teks unit. Bawaan tetap `v1`. Tanpa migrasi baru; ledger dan metrik ada di `compile_runs.validation_report.v2`. Replay offline (tanpa Bedrock): `venv\Scripts\python.exe -m app.cli.diagnose_compile`; replay live hanya dengan `--live` oleh pemilik. Catatan V2 historis ada di `../docs/archive/compiler-v2-stage1.md`. Tes terisolasi: `scripts\test_env.ps1`.
 
 ### Database lokal dan tes terisolasi
 

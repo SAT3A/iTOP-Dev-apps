@@ -3,12 +3,12 @@ import unittest
 import psycopg
 from psycopg.types.json import Jsonb
 
-from policy.full_document_persist import clone_draft_version, get_readiness, persist_plan
-from policy.full_document_review import (
+from app.policy.v3.persist import clone_draft_version, get_readiness, persist_plan
+from app.policy.v3.review import (
     ReviewError, activate_version, add_manual_rule, approve_rule, attest_document_review,
     bulk_approve, edit_rule, reject_rule, resolve_issue, revoke_attestation,
 )
-from policy.service import set_actor
+from app.policy.service import set_actor
 from tests.v3_db_support import (
     connect, create_v3_fixture, make_activatable_version, persist_fixture,
     require_database_available,

@@ -1,6 +1,6 @@
 import unittest
 
-from policy.rule_quality import (_title_without_source_modal, check_obligation_support, check_standalone,
+from app.policy.v3.quality import (_title_without_source_modal, check_obligation_support, check_standalone,
                                  find_duplicates, quality_issues)
 
 

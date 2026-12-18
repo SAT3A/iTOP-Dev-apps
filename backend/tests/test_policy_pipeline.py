@@ -20,7 +20,7 @@ from app.policy.legacy.source_check import check_omission, validate_compile_outp
 from app.policy.shared.splitter import split_markdown  # noqa: E402
 
 BACKEND = Path(__file__).resolve().parents[1]
-FIXTURES = BACKEND / "policy" / "fixtures"
+FIXTURES = BACKEND / "tests" / "fixtures"
 SOP = BACKEND.parent / "it-operations-ticket-documentation-handover-policy.md"
 
 

@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 
-ENV_FILE = Path(__file__).resolve().parent / ".env"
+ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 
 
 def parse_env(text):

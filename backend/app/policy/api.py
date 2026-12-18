@@ -14,14 +14,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.db import connect
 from app.integrations.outline import OutlineClient, OutlineError
-from policy import service
+from app.policy import service
 from app.policy.bedrock.extractors import ExtractorError
 from app.policy.shared.contract import (
     Applicability, Criteria, EvaluationType, Obligation, RuleSubject, Severity,
 )
 from app.policy.shared.registry import catalog
-from policy.full_document_persist import PersistError, get_readiness
-from policy.full_document_review import (
+from app.policy.v3.persist import PersistError, get_readiness
+from app.policy.v3.review import (
     ReviewError, activate_version, add_manual_rule as add_v3_manual_rule, approve_rule,
     attest_document_review, bulk_approve as bulk_approve_v3, edit_rule as edit_v3_rule,
     reject_rule, resolve_issue, revoke_attestation,

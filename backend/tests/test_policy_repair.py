@@ -11,7 +11,7 @@ from app.policy.shared.assemble import normalize_output, squash  # noqa: E402
 from app.policy.shared.contract import CompileOutput  # noqa: E402
 from app.policy.legacy.repair import repair_compile_output  # noqa: E402
 
-FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 
 
 def load(name):

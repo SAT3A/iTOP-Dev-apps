@@ -1,16 +1,16 @@
 """Regenerate the JSON Schema files in docs/ from the contract models.
 
-Run from backend:  python policy/export_schema.py
+Run from backend:  python -m app.cli.export_schema
 """
 import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
 
-DOCS = Path(__file__).resolve().parents[2] / "docs"
+DOCS = Path(__file__).resolve().parents[3] / "docs"
 SCHEMAS = {
     "policy-compile-output.schema.json": CompileOutput,
     "policy-document-map.schema.json": DocumentMap,

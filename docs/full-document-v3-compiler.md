@@ -33,7 +33,7 @@ Grounding dijalankan pada kandidat hasil scan. Kandidat tanpa kutipan sumber ter
 `extract_output.candidates` dengan issue dan tidak menjadi rule. Pemeriksaan kualitas tidak menghapus rule grounded; temuan
 seperti `OBLIGATION_UNSUPPORTED`, `NOT_STANDALONE`, dan `DUPLICATE_CANDIDATE` menjadi unresolved issue untuk review.
 
-Enrichment menggunakan `policy.full_document_enrich.enrich_candidates`. Batas keluaran `COMPILER_ENRICH_MAX_TOKENS`
+Enrichment menggunakan `app.policy.v3.enrich.enrich_candidates`. Batas keluaran `COMPILER_ENRICH_MAX_TOKENS`
 (default 8000), batch default 4 (env `COMPILER_ENRICH_BATCH_SIZE`, rentang 1–8), DTO tertutup `3.0`, nilai condition dan validator diperiksa terhadap katalog
 serta kutipan kandidat yang bersangkutan. Hasil enrichment tidak dapat menulis ulang requirement, obligation, atau sumber.
 Kondisi FIELD yang tidak terbukti menjadi `applicability.unmapped_scope`; enrichment yang gagal meninggalkan criteria

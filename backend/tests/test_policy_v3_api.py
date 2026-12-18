@@ -9,7 +9,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
 
-from policy.service import set_actor
+from app.policy.service import set_actor
 from tests.v3_db_support import connect, create_v3_fixture, persist_fixture
 
 
@@ -18,7 +18,7 @@ class PolicyV3ApiTest(unittest.TestCase):
     def setUpClass(cls):
         from tests.v3_db_support import require_database_available
         require_database_available()
-        from main import app
+        from app.main import app
         cls.client = TestClient(app)
 
     def setUp(self):
@@ -52,14 +52,14 @@ class PolicyV3ApiTest(unittest.TestCase):
         return getattr(self.client, method)(path, **kwargs)
 
     def test_strategy_defaults_to_legacy_supports_override_and_rejects_unknown(self):
-        from main import app
+        from app.main import app
         first = self.make_draft()
         second = self.make_draft()
         third = self.make_draft()
         extractor = SimpleNamespace(name="synthetic", model_id="synthetic", prompt_version="legacy", progress=None)
         with patch.dict(os.environ, {"COMPILER_STRATEGY": "LEGACY"}), \
-             patch("policy.service.get_extractor", return_value=extractor), \
-             patch("policy.service.run_compile", return_value=None):
+             patch("app.policy.service.get_extractor", return_value=extractor), \
+             patch("app.policy.service.run_compile", return_value=None):
             default = self.request("post", f"/policy-versions/{first}/compile")
             override = self.request("post", f"/policy-versions/{second}/compile",
                                     json={"strategy": "FULL_DOCUMENT_V3"})
@@ -187,7 +187,7 @@ class PolicyV3ApiTest(unittest.TestCase):
         self.assertEqual((rejected.status_code, rejected.json()["code"]), (409, "NOT_V3_VERSION"))
         self.assertEqual(legacy_review.status_code, 200)
 
-        from policy import service
+        from app.policy import service
         with patch.object(service, "activate", return_value={"id": version_id, "status": "LEGACY_PATH"}) as old_activate:
             response = self.request("post", f"/policy-versions/{version_id}/activate")
         self.assertEqual(response.status_code, 200)

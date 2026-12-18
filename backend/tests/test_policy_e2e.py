@@ -19,7 +19,7 @@ try:
 except ImportError:  # pragma: no cover
     psycopg = None
 
-FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 
 
 def sample():
@@ -40,7 +40,7 @@ class CompilerEndToEndTest(unittest.TestCase):
                 db.execute("SELECT 1 FROM compile_runs LIMIT 1")
         except Exception as error:
             raise unittest.SkipTest(f"database or migration 0005 not available: {type(error).__name__}")
-        from policy import service
+        from app.policy import service
 
         cls.service = service
 

@@ -1,4 +1,4 @@
-"""compare_sme.py with a synthetic CSV and a synthetic context: no real labels, no SOP text."""
+"""app.cli.compare_sme with a synthetic CSV and a synthetic context: no real labels, no SOP text."""
 import csv
 import io
 import json
@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import compare_sme  # noqa: E402
+import app.cli.compare_sme as compare_sme  # noqa: E402
 
 UNITS = {
     "U000001": {"group": "A", "model_label": "CONTEXT", "model_reason": "SCOPE", "has_rule": False, "has_finding": True},

@@ -1,6 +1,6 @@
 # FULL_DOCUMENT_V3: persistence dan review
 
-Modul `policy.full_document_persist` dan `policy.full_document_review` memisahkan simpanan compiler murni dari keputusan admin. Keduanya menerima koneksi psycopg dengan row factory dictionary, tidak melakukan `commit`, dan mengandalkan transaksi pemanggil. Data pengujian dalam modul tes bersifat sintetis.
+Modul `app.policy.v3.persist` dan `app.policy.v3.review` memisahkan simpanan compiler murni dari keputusan admin. Keduanya menerima koneksi psycopg dengan row factory dictionary, tidak melakukan `commit`, dan mengandalkan transaksi pemanggil. Data pengujian dalam modul tes bersifat sintetis.
 
 ## API persistence
 

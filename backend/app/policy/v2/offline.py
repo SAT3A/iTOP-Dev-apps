@@ -1,7 +1,7 @@
 """Offline stand-in for the Bedrock client in compiler V2. NOT an LLM: a deterministic, keyword based "model".
 
 It reads the same prompts the real model would get (the JSON inside <units> / <rule>), answers with valid V2 wire JSON that
-refers to unit ids, and records every call. Used by diagnose_compile.py (default mode, no network) and by the tests, which
+refers to unit ids, and records every call. Used by python -m app.cli.diagnose_compile (default mode, no network) and by the tests, which
 override single stages to simulate bad answers. Nothing here calls AWS.
 """
 import json

@@ -35,7 +35,7 @@ Siapkan environment variable di terminal backend:
 Jalankan API dari `backend`:
 
 ```powershell
-& .\venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+& .\venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Swagger tersedia di <http://127.0.0.1:8000/docs>. `GET /health` memeriksa proses API, sedangkan `GET /policies` sekaligus menguji koneksi database.
@@ -58,7 +58,7 @@ Lewati langkah ini jika `GET /policies` sudah menunjukkan policy yang dibutuhkan
 
 ```powershell
 # Dari direktori backend
-& .\venv\Scripts\python.exe import_policy.py ../it-operations-ticket-documentation-handover-policy.md
+& .\venv\Scripts\python.exe app/cli/import_policy.py ../it-operations-ticket-documentation-handover-policy.md
 ```
 
 Cek draft melalui `GET /policy-versions/{version_id}`, lalu publish lewat `POST /policy-versions/{version_id}/publish`. Pakai ID yang dicetak oleh import. File [SOP asli](it-operations-ticket-documentation-handover-policy.md) tetap menjadi rujukan lengkap. Import hanya mengambil bagian status §6 sampai §10 dan menyimpannya sebagai lima row per versi.
@@ -92,11 +92,11 @@ Kirim body itu ke `POST /audit-runs`. Respons HTTP `202` memuat `id`. Poll `GET 
 
 | Lokasi | Tanggung jawab |
 |---|---|
-| [`backend/main.py`](backend/main.py) | API policy, lifecycle audit, evaluator follow-up, dan query hasil. |
+| [`backend/app/main.py`](backend/app/main.py) | API policy, lifecycle audit, evaluator follow-up, dan query hasil. |
 | [`backend/itop.py`](backend/itop.py) | Client MCP, sesi dan autentikasi, OQL, pagination, serta pembacaan alasan tiket. |
-| [`backend/audit_db.py`](backend/audit_db.py) | Koneksi PostgreSQL dan advisory lock untuk start/reset audit. |
-| [`backend/demo_reset.py`](backend/demo_reset.py) | Reset sementara dengan feature flag. |
-| [`backend/import_policy.py`](backend/import_policy.py), [`backend/status_sections.py`](backend/status_sections.py) | Ekstraksi lima bagian status dari Markdown dan import sebagai draft. |
+| [`backend/app/db.py`](backend/app/db.py) | Koneksi PostgreSQL dan advisory lock untuk start/reset audit. |
+| [`backend/app/demo_reset.py`](backend/app/demo_reset.py) | Reset sementara dengan feature flag. |
+| [`backend/app/cli/import_policy.py`](backend/app/cli/import_policy.py), [`backend/app/cli/status_sections.py`](backend/app/cli/status_sections.py) | Ekstraksi lima bagian status dari Markdown dan import sebagai draft. |
 | [`backend/migrations/versions/`](backend/migrations/versions/) | Migrasi Alembic berurutan; head saat ini `0006_full_document_v3`. |
 | [`backend/policy/`](backend/policy/) | Kontrak, pipeline legacy/V2, modul FULL_DOCUMENT_V3, grounding, quality, review, dan persistensi. |
 | [`data/`](data/) | Data Postgres lokal, dump backup, keluaran diagnosis, dan skrip sementara; runtime di-ignore Git. |

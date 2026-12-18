@@ -1,6 +1,6 @@
 """Bedrock settings from the environment, and which models serve which compile role.
 
-BEDROCK_MODEL_IDS       comma separated pool of models/inference profiles (tested by check_bedrock.py)
+BEDROCK_MODEL_IDS       comma separated pool of models/inference profiles (tested by python -m app.cli.check_bedrock)
 BEDROCK_MODEL_MAP       model for the MAP role           (empty = first model of the pool)
 BEDROCK_MODEL_EXTRACT   model for the EXTRACT role       (empty = first model of the pool)
 BEDROCK_MODEL_OMISSION  model for the OMISSION_CHECK role (empty = first model of the pool)

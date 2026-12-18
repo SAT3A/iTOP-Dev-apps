@@ -9,13 +9,13 @@ from types import SimpleNamespace
 
 from app.policy.shared.assemble import assign_rule_ids, norm_text, rule_prefix
 from app.policy.bedrock.extractor import BedrockCallError
-from policy.document_manifest import assets_summary, build_manifest
-from policy.full_document_contract import ScanParseError, ScanRule, parse_scan, salvage_closed_rules, scan_wire_schema
-from policy.full_document_enrich import ENRICH_SYSTEM, ENRICH_SCHEMA_TEXT, enrich_candidates
-from policy.full_document_prompt import PROMPT_VERSION_V3, SCAN_SYSTEM, build_scan_request
+from app.policy.v3.manifest import assets_summary, build_manifest
+from app.policy.v3.contract import ScanParseError, ScanRule, parse_scan, salvage_closed_rules, scan_wire_schema
+from app.policy.v3.enrich import ENRICH_SYSTEM, ENRICH_SCHEMA_TEXT, enrich_candidates
+from app.policy.v3.prompt import PROMPT_VERSION_V3, SCAN_SYSTEM, build_scan_request
 from app.policy.shared.registry import EVIDENCE_SOURCES
-from policy.rule_grounding import ground_candidates
-from policy.rule_quality import quality_issues
+from app.policy.v3.grounding import ground_candidates
+from app.policy.v3.quality import quality_issues
 from app.policy.shared.batching import estimate_tokens
 
 SCAN_MAX_TOKENS = 16000
@@ -417,7 +417,7 @@ def _rule_rows(candidates, grounded, enrichments, quality, issues, slug, source_
             continue
         enrichment = enrichments.get(candidate.candidate_key)
         if enrichment is None:
-            from policy.full_document_enrich import Enrichment
+            from app.policy.v3.enrich import Enrichment
             enrichment = Enrichment(candidate.candidate_key, issues=[{"issue_code": "CRITERIA_INCOMPLETE", "description": "Enrichment tidak tersedia."}])
         for item in enrichment.issues:
             issues.append(_issue("VALIDATE", item["issue_code"], item["description"], candidate.candidate_key,

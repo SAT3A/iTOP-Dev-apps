@@ -1,8 +1,8 @@
 import argparse
 from pathlib import Path
 
-from main import Policy, Rule, create_policy
-from status_sections import extract_status_sections
+from app.main import Policy, Rule, create_policy
+from app.cli.status_sections import extract_status_sections
 
 
 def main():

@@ -3,7 +3,7 @@ import re
 import unittest
 from types import SimpleNamespace
 
-from policy.full_document_enrich import ENRICH_SCHEMA, ENRICH_SYSTEM, enrich_candidates
+from app.policy.v3.enrich import ENRICH_SCHEMA, ENRICH_SYSTEM, enrich_candidates
 from tests.v3_support import FakeConfig, FakeSettings, enrich_answer, enrich_item, reply_json
 
 

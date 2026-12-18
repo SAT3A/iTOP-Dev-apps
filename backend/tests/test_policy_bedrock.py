@@ -9,7 +9,7 @@ from app.policy.bedrock.config import BedrockConfigError, load_config, split_mod
 from app.policy.bedrock.schema import MAX_OPTIONAL, MAX_UNIONS, check_wire_schema, schema_stats, to_wire_schema  # noqa: E402
 from app.policy.shared.contract import CompileOutput, DocumentMap, OmissionReport  # noqa: E402
 
-FIXTURES = Path(__file__).resolve().parents[1] / "policy" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 
 
 class WireSchemaTest(unittest.TestCase):

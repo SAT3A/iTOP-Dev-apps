@@ -4,8 +4,8 @@ import os
 import unittest
 from unittest.mock import patch
 
-from policy.full_document_compiler import Cancelled, load_v3_settings, run_full_document, scan_is_complete
-from policy.full_document_prompt import SCAN_SYSTEM
+from app.policy.v3.compiler import Cancelled, load_v3_settings, run_full_document, scan_is_complete
+from app.policy.v3.prompt import SCAN_SYSTEM
 from tests.v3_support import (FakeBedrockClient, FakeConfig, FakeSettings, bedrock_error, candidate,
                               completeness_answer, db_source_refs_valid, enrich_answer, enrich_item,
                               reply_json, scan_answer)

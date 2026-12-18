@@ -2,7 +2,7 @@ import hashlib
 import unittest
 from types import SimpleNamespace
 
-from policy.rule_grounding import _quote_for, ground_candidates
+from app.policy.v3.grounding import _quote_for, ground_candidates
 from app.policy.shared.splitter import split_markdown
 
 

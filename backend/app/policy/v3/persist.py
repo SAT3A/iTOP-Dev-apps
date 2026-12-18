@@ -7,7 +7,7 @@ import json
 
 from psycopg.types.json import Jsonb
 
-from policy.service import set_actor
+from app.policy.service import set_actor
 from app.policy.shared.splitter import split_markdown
 
 

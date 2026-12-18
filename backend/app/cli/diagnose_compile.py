@@ -1,19 +1,19 @@
 """Diagnose the compiler V2 stages (CLASSIFY, EXTRACT, ENRICH, OMISSION) one stage at a time, without the UI.
 
 DEFAULT IS OFFLINE: a deterministic stand-in "model" (app/policy/v2/offline.py, not an LLM) answers from the synthetic fixture
-policy/fixtures/synthetic_v2_policy.md. No network, no .env, no AWS. Use it to see batches, call counts and the ledger.
+tests/fixtures/synthetic_v2_policy.md. No network, no .env, no AWS. Use it to see batches, call counts and the ledger.
 
 LIVE (owner only): add --live. This sends the policy text to Amazon Bedrock with the models of backend/.env and costs money.
 Raw answers are saved to data/diagnose/ (git-ignored; contains policy text, do not share).
 
 Examples (run from backend):
-  python diagnose_compile.py                                       # offline, fixture, all stages
-  python diagnose_compile.py --stage classify                      # stop after CLASSIFY
-  python diagnose_compile.py --file path\\to\\policy.md             # offline replay of your own file
-  python diagnose_compile.py --version-id 1 --through 2 --live --no-retry
+  python -m app.cli.diagnose_compile                                       # offline, fixture, all stages
+  python -m app.cli.diagnose_compile --stage classify                      # stop after CLASSIFY
+  python -m app.cli.diagnose_compile --file path\\to\\policy.md             # offline replay of your own file
+  python -m app.cli.diagnose_compile --version-id 1 --through 2 --live --no-retry
         # replay the sections of the old batches 1-2 (v1 batching, e.g. sec-2..13), one attempt per batch, real Bedrock
-  python diagnose_compile.py --file x.md --units sec-2..sec-13     # a section range; also U000010..U000050 or sec-4,sec-7
-  python diagnose_compile.py --pipeline v1 --live --through 2      # the old v1 EXTRACT diagnosis (live only)
+  python -m app.cli.diagnose_compile --file x.md --units sec-2..sec-13     # a section range; also U000010..U000050 or sec-4,sec-7
+  python -m app.cli.diagnose_compile --pipeline v1 --live --through 2      # the old v1 EXTRACT diagnosis (live only)
 
 --no-retry: one attempt per batch, first model only, no batch splitting, no transient retry (like the old diagnose).
 """
@@ -27,9 +27,9 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parent
+BACKEND = Path(__file__).resolve().parents[2]
 OUT = BACKEND.parent / "data" / "diagnose"
-FIXTURE = BACKEND / "policy" / "fixtures" / "synthetic_v2_policy.md"
+FIXTURE = BACKEND / "tests" / "fixtures" / "synthetic_v2_policy.md"
 
 
 def load_markdown(args):
@@ -50,7 +50,7 @@ def load_markdown(args):
         if not row or not row["source_markdown"]:
             sys.exit("Markdown sumber tidak ditemukan.")
         return row["source_markdown"], f"policy_versions.id = {row['id']}"
-    return FIXTURE.read_text(encoding="utf-8"), "fixture sintetis (policy/fixtures/synthetic_v2_policy.md)"
+    return FIXTURE.read_text(encoding="utf-8"), "fixture sintetis (tests/fixtures/synthetic_v2_policy.md)"
 
 
 def parse_units_spec(inventory, spec):

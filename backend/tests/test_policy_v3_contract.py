@@ -1,8 +1,8 @@
 import json
 import unittest
 
-from policy.full_document_contract import ScanOutput, parse_scan, salvage_closed_rules, scan_wire_schema
-from policy.full_document_prompt import PROMPT_VERSION_V3, SCAN_SYSTEM, build_scan_request
+from app.policy.v3.contract import ScanOutput, parse_scan, salvage_closed_rules, scan_wire_schema
+from app.policy.v3.prompt import PROMPT_VERSION_V3, SCAN_SYSTEM, build_scan_request
 
 
 class FullDocumentContractTests(unittest.TestCase):

@@ -12,9 +12,9 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from app.policy.shared.assemble import quote_hash
-from policy.full_document_persist import persist_plan
-from policy.full_document_review import approve_rule, attest_document_review, resolve_issue
-from policy.service import set_actor
+from app.policy.v3.persist import persist_plan
+from app.policy.v3.review import approve_rule, attest_document_review, resolve_issue
+from app.policy.service import set_actor
 from app.policy.shared.splitter import split_markdown
 
 

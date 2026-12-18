@@ -8,10 +8,10 @@ from unittest.mock import patch
 from psycopg.types.json import Jsonb
 
 from app.policy.bedrock.extractor import BedrockCallError, BedrockRuntimeClient, ExtractorUnavailable, make_client
-from policy.full_document_compiler import load_v3_settings
-from policy.full_document_persist import PersistError, persist_plan
-from policy.full_document_runner import run_compile_v3
-from policy.service import recover_interrupted_runs, set_actor, start_compile
+from app.policy.v3.compiler import load_v3_settings
+from app.policy.v3.persist import PersistError, persist_plan
+from app.policy.v3.runner import run_compile_v3
+from app.policy.service import recover_interrupted_runs, set_actor, start_compile
 from tests.v3_db_support import connect, create_v3_fixture
 from tests.v3_support import (
     FakeBedrockClient, FakeConfig, FakeSettings, candidate, completeness_answer,
@@ -66,9 +66,9 @@ class PolicyV3RunnerTest(unittest.TestCase):
         return FakeBedrockClient(scan_replies or [], defaults), FakeConfig()
 
     def run_fake(self, run_id, client, config, settings=None):
-        with patch("policy.full_document_runner.load_config", return_value=config), \
-             patch("policy.full_document_runner.make_client", return_value=client), \
-             patch("policy.full_document_runner.load_v3_settings", return_value=settings or FakeSettings()):
+        with patch("app.policy.v3.runner.load_config", return_value=config), \
+             patch("app.policy.v3.runner.make_client", return_value=client), \
+             patch("app.policy.v3.runner.load_v3_settings", return_value=settings or FakeSettings()):
             run_compile_v3(run_id)
 
     def row(self, sql, params):
@@ -139,7 +139,7 @@ class PolicyV3RunnerTest(unittest.TestCase):
             if not cancelled["done"]:
                 cancelled["done"] = True
                 with connect() as db:
-                    from policy.service import cancel_run
+                    from app.policy.service import cancel_run
                     cancel_run(db, run_id, "cancel-test")
             return original(*args, **kwargs)
         client.converse = cancel_then_reply
@@ -171,12 +171,12 @@ class PolicyV3RunnerTest(unittest.TestCase):
 
     def test_v3_recompile_clones_version_without_touching_old_children(self):
         old = create_v3_fixture(self.db)
-        from policy.full_document_persist import persist_plan
+        from app.policy.v3.persist import persist_plan
         persist_plan(self.db, version_id=old["version_id"], run_id=old["run_id"], plan=old["plan"],
                      markdown=old["markdown"], actor="runner-test")
         old_count = self.db.execute("SELECT count(*) AS n FROM policy_rules WHERE policy_version_id = %s",
                                     (old["version_id"],)).fetchone()["n"]
-        from policy.service import recompile
+        from app.policy.service import recompile
         run = recompile(self.db, old["version_id"], "runner-test")
         new_id = run["new_version_id"]
         self.assertNotEqual(new_id, old["version_id"])

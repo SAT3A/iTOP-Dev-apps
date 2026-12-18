@@ -6,9 +6,9 @@ from psycopg.types.json import Jsonb
 from app.db import connect
 from app.policy.bedrock.config import load_config
 from app.policy.bedrock.extractor import make_client
-from policy.full_document_compiler import BudgetExceeded, Cancelled, load_v3_settings, run_full_document
-from policy.full_document_persist import fail_run_v3, persist_plan
-from policy.service import set_actor
+from app.policy.v3.compiler import BudgetExceeded, Cancelled, load_v3_settings, run_full_document
+from app.policy.v3.persist import fail_run_v3, persist_plan
+from app.policy.service import set_actor
 
 
 def _safe_failure(error):

@@ -29,11 +29,11 @@ install dependencies and apply migrations:
 Set-Location backend
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 .\venv\Scripts\python.exe -m alembic upgrade head
-.\venv\Scripts\python.exe -m uvicorn main:app --reload
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Swagger is at <http://127.0.0.1:8000/docs>. Do not use `app.main`: the ASGI module
-is `main:app` when the current directory is `backend`.
+Swagger is at <http://127.0.0.1:8000/docs>. Backend CLI tools are run from `backend` via `python -m app.cli.<tool>`. The ASGI module
+is `app.main:app` when the current directory is `backend`.
 
 For a locked environment, install `backend\requirements.lock.txt` instead of the
 range-based `requirements.txt`. The lock was generated from the existing backend
@@ -72,8 +72,8 @@ volume as part of routine cleanup. Keep separate backup copies off this machine.
 ## Repository map
 
 - `backend\` — FastAPI, database access, Alembic migrations, policy compiler, tests.
-- `backend\app\` — database/environment helpers, integrations, and shared/Bedrock/legacy/V2 policy packages.
-- `backend\policy\` — service/API and FULL_DOCUMENT_V3 modules retained there during restructuring part 1.
+- `backend\app\` — ASGI app, database/environment helpers, integrations, policy packages, and CLI modules.
+- `backend\tests\fixtures\` — policy documents and expected compiler output used by tests.
 - `frontend\` — React/Vite application.
 - `docs\` — active V3/API/database references and archived historical documents;
   see [`docs/README.md`](docs/README.md).

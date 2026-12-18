@@ -11,7 +11,7 @@ from app.policy.shared.units import (  # noqa: E402
     MAX_UNIT_CHARS, build_inventory, find_gaps, has_obligation_cue, sentence_spans, verify_inventory,
 )
 
-FIXTURE = Path(__file__).resolve().parents[1] / "policy" / "fixtures" / "synthetic_v2_policy.md"
+FIXTURE = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "synthetic_v2_policy.md"
 
 
 def fixture_text():

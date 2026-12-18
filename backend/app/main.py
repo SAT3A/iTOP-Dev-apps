@@ -9,11 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from psycopg.types.json import Jsonb
 
 from app.db import connect, lock_audit_state
-from demo_reset import router as demo_reset_router
+from app.demo_reset import router as demo_reset_router
 from app.integrations.itop import ItopMcp, SourceError
-from policy import service as policy_service
-from policy_api import router as policy_api_router
-from policy_source import router as policy_source_router
+from app.policy import service as policy_service
+from app.policy.api import router as policy_api_router
+from app.policy.source_import import router as policy_source_router
 
 
 logger = logging.getLogger(__name__)

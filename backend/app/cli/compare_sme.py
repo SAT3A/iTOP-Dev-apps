@@ -1,6 +1,6 @@
 """Compare SME labels with what the compiler produced for the sampled units. Read-only and offline.
 
-  python compare_sme.py [--csv ../data/diagnose/sme_labels_template.csv] [--context ../data/diagnose/sme_context_v2.json] [--report report.json]
+  python -m app.cli.compare_sme [--csv ../data/diagnose/sme_labels_template.csv] [--context ../data/diagnose/sme_context_v2.json] [--report report.json]
 
 Inputs: the CSV the SME filled (data/diagnose/sme_labels_template.csv) and the context file written with the sample
 (data/diagnose/sme_context_v2.json: per unit the model label, whether a rule and an omission finding exist). Nothing is called,
@@ -15,7 +15,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parent
+BACKEND = Path(__file__).resolve().parents[2]
 OUT = BACKEND.parent / "data" / "diagnose"
 LABELS = {"OBLIGATION", "NOT_OBLIGATION", "PURPOSE", "SCOPE", "CONTEXT"}
 YES_NO = {"YA", "TIDAK", "NA", ""}

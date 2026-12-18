@@ -148,7 +148,7 @@ Setelah memastikan tidak ada kompilasi yang berjalan, hentikan backend test deng
 
 ```powershell
 Set-Location 'E:\Work\CLOUD PROJECTS\iTop AI Docs\auditor-lab\backend'
-.\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+.\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Jangan mempertahankan terminal backend test terbuka saat memakai backend utama. Skrip test hanya mengatur `DATABASE_URL` dan flag compiler di prosesnya sendiri serta proses anaknya; tidak mengubah `.env`.

@@ -89,7 +89,7 @@ setelah recovery; V3 recompile pada versi review membuat versi DRAFT terpisah, b
 
 ## Adapter model
 
-V3 memakai adapter yang sudah dipakai V2: `policy.bedrock_extractor.BedrockRuntimeClient` melalui `make_client`. Runner
+V3 memakai adapter yang sudah dipakai V2: `app.policy.bedrock.extractor.BedrockRuntimeClient` melalui `make_client`. Runner
 memaksa `total_attempts=1` pada adapter Boto; setiap panggilan logis hanya satu request fisik, sementara retry terbatas,
 anggaran panggilan, dan deadline dikelola aplikasi/compiler. Pengujian integrasi memakai klien tiruan dan tidak melakukan
 panggilan Bedrock.

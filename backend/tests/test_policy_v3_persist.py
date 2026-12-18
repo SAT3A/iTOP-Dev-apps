@@ -3,7 +3,7 @@ import unittest
 
 from psycopg.types.json import Jsonb
 
-from policy.full_document_persist import (
+from app.policy.v3.persist import (
     PersistError, assert_recompile_allowed, clone_draft_version, get_readiness, persist_plan,
 )
 from app.policy.shared.splitter import split_markdown

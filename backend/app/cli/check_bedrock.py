@@ -1,4 +1,4 @@
-"""Amazon Bedrock connectivity check. Run from backend:  python check_bedrock.py
+"""Amazon Bedrock connectivity check. Run from backend:  python -m app.cli.check_bedrock
 
 Reads backend/.env: BEDROCK_REGION, BEDROCK_MODEL_IDS (comma separated), and either AWS_BEARER_TOKEN_BEDROCK
 or AWS_PROFILE / the normal AWS credential chain. Sends one tiny request to EVERY listed model and prints the result.

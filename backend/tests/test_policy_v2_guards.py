@@ -164,7 +164,7 @@ class FakeDB:
 
 class ServiceBudgetTest(unittest.TestCase):
     def run_service(self, **changes):
-        from policy import service
+        from app.policy import service
 
         extractor = BedrockExtractor(BedrockConfig("r", ("m1",)), OfflineV2Client(), sleep=lambda s: None)
         extractor.pipeline, extractor.v2_settings = "v2", settings(**changes)

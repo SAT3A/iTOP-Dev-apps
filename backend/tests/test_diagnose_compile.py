@@ -1,4 +1,4 @@
-"""diagnose_compile.py helpers: the report ledger is final and limited to the replay scope. Offline; no pipeline behaviour changes."""
+"""app.cli.diagnose_compile helpers: the report ledger is final and limited to the replay scope. Offline; no pipeline behaviour changes."""
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from v2_support import INV, OfflineV2Client, SRC, default_classify, key_of, pipeline  # noqa: E402
 
-import diagnose_compile as diag  # noqa: E402
+import app.cli.diagnose_compile as diag  # noqa: E402
 
 B = key_of("Jangan menulis password")                                      # a cue unit in sec-3
 SCOPE = {u.unit_key for u in INV.units if u.section_id in ("sec-3",)}

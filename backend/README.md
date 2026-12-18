@@ -93,3 +93,57 @@ Database lokal `audit` memakai root `compose.yaml` (service `db`) dan bind mount
 Jalankan suite tes terisolasi dengan PowerShell dari folder `backend`: `./scripts/test_env.ps1`. Skrip menyalakan service bila perlu, membuat database sementara `audit_t_<id>`, menerapkan migrasi dan menjalankan tes, lalu menghapus database itu. `DATABASE_URL` dibatasi ke database sementara pada proses tes.
 
 Backup/restore dan verifikasi hash dijelaskan di [`../data/README.md`](../data/README.md). Simpan dump hanya di `data\backups\`; jangan menyalurkan dump biner melalui stdout PowerShell.
+
+### Ticket inventory and attachment extraction (DEV)
+
+The API queues sync and extraction jobs in PostgreSQL. A single worker reads the iTop
+inventory and extracts attachments. Use only on a trusted local machine: the dashboard API
+has no user authentication and exposes extracted ticket text. Keep both servers on loopback.
+The demo audit reset does not clear this inventory.
+
+The worker uses `ITOP_PAT_TOKEN` for MCP only. For downloads, set `ITOP_REST_TOKEN` in
+the Compose env file (`backend/.env`, supplied with `--env-file backend/.env`) to a token
+approved for REST/JSON and read access to `Attachment.contents` in DEV. Reuse the MCP PAT
+only if it is also authorized for REST. Without a REST token, metadata sync can still run;
+the first download pauses the queue. Downloads use `POST /webservices/rest.php?version=1.3`
+with `Auth-Token` and `core/get` for one Attachment ID. UI sessions are not used.
+
+From the repository root, with PostgreSQL running:
+
+First apply the backend migration from the `backend` directory with `./venv/Scripts/python.exe -m alembic upgrade head`.
+
+    docker compose --env-file backend/.env -f compose.yaml --profile extraction build worker
+    docker compose --env-file backend/.env -f compose.yaml --profile extraction run --rm --no-deps worker --probe 14466
+    docker compose --env-file backend/.env -f compose.yaml --profile extraction up -d worker
+
+The image check exercises PNG, JPEG, and mixed PDFs. The probe prints extraction metrics on
+success. After changing `.env`, recreate the worker with
+`docker compose --env-file backend/.env -f compose.yaml --profile extraction up -d
+--force-recreate worker` and retry the blocked file in the dashboard. If REST is unavailable,
+request a supported read-only attachment download tool from the iTop administrator.
+
+Open `http://localhost:5173/#attachments` and select **Semua waktu** for initial sync.
+Select **Sinkronkan tiket** again to read changes since the last successful sync for the
+selected period or all periods, with a five-minute overlap. Today, 7 days, and 30 days
+include today from midnight WIB. The worker interprets iTop timestamps as WIB. The
+attachment-only checkbox filters local results. Attachment metadata is reconciled across
+the selected period every sync because adding files may not update a ticket timestamp. The
+worker assumes immutable attachment IDs and creation dates. A new ID or changed creation
+date queues extraction; matching SHA-256 hashes reuse completed text. Inventory is
+historical: records disappearing upstream remain locally until separately purged. No
+automatic schedule is configured. Extraction starts automatically after sync.
+
+- `POST /ticket-sync?period=all` accepts `all`, `today`, `7d`, or `30d`; add `&full_refresh=true` to reread ticket metadata.
+- `GET /ticket-sync/{id}` shows progress. `GET /tickets` accepts `period`, `has_attachment`, `limit`, and `offset`.
+- `GET /tickets/{local_ticket_id}/attachments` lists files. `GET /attachments/{uuid}` includes plain text.
+- `GET /attachments/statistics` includes the latest job, global counts, and any blocked download.
+- `POST /attachments/{uuid}/retry` queues a failed, unsupported, or blocked item again.
+
+The worker uses the root Compose database. Temporary files live in container tmpfs.
+Defaults are 25 MiB per file and 250 PDF pages. PDF pages below 50 non-whitespace
+characters use OCR and keep the longer result. DOCX reads body and table paragraphs. No LLM
+is called. Extracted text is available for review independently of existing audit rules.
+
+Run the attachment tests through the disposable-database wrapper from `backend`:
+
+    ./venv/Scripts/python.exe scripts/test_env.py -- tests.test_attachments

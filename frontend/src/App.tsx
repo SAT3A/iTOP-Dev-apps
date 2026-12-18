@@ -1,3 +1,4 @@
+import { Attachments } from './Attachments';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { getResults, getRun, getRuns, startAudit, ticketStatuses } from './api';
@@ -152,7 +153,9 @@ export function App() {
     <div className="app-layout">
       <Sidebar view={view} />
       <main>
-        {view === 'history' ? (
+        {view === 'attachments' ? (
+          <Attachments />
+        ) : view === 'history' ? (
           <AuditHistory onOpenRun={openHistoryResult} />
         ) : view === 'policies' ? (
           <PolicyManagement />

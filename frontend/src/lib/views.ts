@@ -2,6 +2,7 @@ export const workspaceViews = [
   { id: 'overview', label: 'Overview', symbol: '◫' },
   { id: 'findings', label: 'Audit Findings', symbol: '≡' },
   { id: 'policies', label: 'Policy Management', symbol: '¶' },
+  { id: 'attachments', label: 'Tiket & lampiran', symbol: '\u21B3' },
   { id: 'history', label: 'Audit History', symbol: '◷' },
 ] as const;
 

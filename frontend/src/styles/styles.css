@@ -294,3 +294,12 @@ pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0
   .v3-header { align-items: flex-start; }
   .v3-source-text { font-size: 12px; }
 }
+.attachment-view .view-heading, .file-tools, .file-totals { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.file-tools { padding: 8px 0; overflow-wrap: anywhere; }
+.file-tools select { padding: 8px; background: white; border: 1px solid var(--line); }
+.sync-line { border-left: 3px solid var(--orange); padding: 10px 14px; margin: 12px 0; background: #eeecea; }
+.file-totals { margin-bottom: 20px; color: var(--muted); font-size: 14px; }
+.file-detail { background: white; padding: 16px; margin-bottom: 18px; }
+.file-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 42vh; overflow: auto; }
+.sync-trigger { background: var(--ink); color: white; }
+.sync-trigger:hover:not(:disabled) { background: #423a34; }

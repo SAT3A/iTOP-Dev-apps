@@ -9,7 +9,6 @@
 - [FULL_DOCUMENT_V3 database contract](full-document-v3-db-contract.md)
 - [FULL_DOCUMENT_V3 UI](full-document-v3-ui.md)
 - [Database core schema map](db-core-schema-map.md)
-- [End-to-end UI test notes](e2e-ui-test.md)
 - Checked-in API schemas: `policy-compile-output.schema.json`,
   `policy-document-map.schema.json`, and `policy-omission-report.schema.json`.
 

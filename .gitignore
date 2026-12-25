@@ -1,9 +1,9 @@
 # =============================================================
-# iTop AI Policy Auditor - .gitignore (root, satu sumber utama)
+# iTop Tickets - .gitignore (root, satu sumber utama)
 # =============================================================
 
 # --- Data runtime lokal (volume Postgres, backup, keluaran diagnosa) ---
-# Berisi data policy nyata dan dump database. JANGAN pernah di-commit.
+# Berisi data tiket dan dump database. JANGAN pernah di-commit.
 data/*
 !data/README.md
 !data/.gitkeep
@@ -89,3 +89,38 @@ desktop.ini
 .codex/
 .cursor/
 .aider*
+
+# Ekspor lokal inspector tiket, hanya di root proyek dan backend
+/task-05-2-backend-release-readiness.md
+/audit_samples/
+/audit_diagnostics/
+/task_05_t_1_results/
+/task_05_t_2_results/
+/ticket_*.json
+/diagnostics_*.json
+/compact_stats_*.json
+/compact_payload_*.json
+/compact_evidence_*.json
+/masked_*.json
+/sensitive_*.json
+/backend/audit_samples/
+/backend/audit_diagnostics/
+/backend/task_05_t_1_results/
+/backend/task_05_t_2_results/
+/backend/ticket_*.json
+/backend/diagnostics_*.json
+/backend/compact_stats_*.json
+/backend/compact_payload_*.json
+/backend/compact_evidence_*.json
+/backend/masked_*.json
+/backend/sensitive_*.json
+
+/backend/coverage.xml
+/backend/coverage.json
+/backend/.tox/
+/backend/.nox/
+/backend/*.backup
+/backend/*.dump.sql
+/backend/*.tmp.*
+/backend/*.log.*
+/backend/*.orig

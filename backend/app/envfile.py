@@ -1,13 +1,13 @@
 """Minimal .env loader (no extra dependency).
 
-Reads backend/.env once. Variables already set in the process environment win,
-so a value exported in the shell still overrides the file. Empty values (KEY=) are ignored.
+Startup settings are loaded once. Private journal permissions are read on demand.
+Explicit process environment values take precedence over the file.
 """
 import os
 from pathlib import Path
 
-
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+PRIVATE_LOG_USERS = "TICKET_PRIVATE_LOG_USERS"
 
 
 def parse_env(text):
@@ -30,6 +30,18 @@ def parse_env(text):
     return values
 
 
+def private_log_users():
+    # Never copy this setting from the file to os.environ. A stale grant
+    # would otherwise survive an edit, removal or unreadable file.
+    if PRIVATE_LOG_USERS in os.environ:
+        return os.environ[PRIVATE_LOG_USERS]
+    try:
+        text = ENV_FILE.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError):
+        return ""
+    return parse_env(text).get(PRIVATE_LOG_USERS, "")
+
+
 def load_env(path=ENV_FILE):
     try:
         text = Path(path).read_text(encoding="utf-8-sig")
@@ -37,7 +49,7 @@ def load_env(path=ENV_FILE):
         return []
     loaded = []
     for key, value in parse_env(text).items():
-        if value and key not in os.environ:
+        if key != PRIVATE_LOG_USERS and value and key not in os.environ:
             os.environ[key] = value
             loaded.append(key)
     return loaded

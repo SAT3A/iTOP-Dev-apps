@@ -15,8 +15,3 @@ def database_url():
 
 def connect():
     return psycopg.connect(database_url(), row_factory=dict_row, connect_timeout=5)
-
-
-def lock_audit_state(db):
-    db.execute("SELECT pg_advisory_xact_lock(473812, 1)")
-

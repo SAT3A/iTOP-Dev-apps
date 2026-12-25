@@ -1,12 +1,34 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "amazon-bedrock/deepseek.v3.2",
-  "small_model": "amazon-bedrock/deepseek.v3.2",
-  "provider": {
-    "amazon-bedrock": {
-      "options": {
-        "region": "us-east-1"
+  "providers": {
+    "bansos-ai": {
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "https://bansos-ai.tail1b9acd.ts.net/v1",
+        "apiKey": "sk-40edc987d4e0913a-u0f6r5-22454de9"
+      },
+      "models": {
+        "codingforFree": {
+          "name": "codingforFree"
       }
     }
+  },
+  "model": "bansos-ai/codingforFree", //default model
+  "agents": {
+    "explorer": {
+      "description": "Fast explorer subagent for codebase exploration",
+      "mode": "subagent",
+      "model": "bansos-ai/codingforFree"
+    }
+  },
+  "permissions": [
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ],
+  "experimental": {
+    "todo": true
   }
 }

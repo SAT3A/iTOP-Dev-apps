@@ -56,7 +56,7 @@ def main():
     parser.add_argument(
         "--shared-test-db",
         action="store_true",
-        help="Use persistent audit_test (unsafe with append-only v3 tables).",
+        help="Use persistent audit_test.",
     )
     parser.add_argument(
         "--keep",
@@ -80,8 +80,8 @@ def main():
         name = "audit_test"
         print(
             "\n!!! PERINGATAN BESAR: --shared-test-db memakai audit_test bersama. "
-            "Tes dapat meninggalkan data permanen karena tabel append-only v3; "
-            "data itu tidak bisa dibersihkan dengan DELETE. !!!\n",
+            "Tes dapat meninggalkan data permanen. "
+            "!!!\n",
             file=sys.stderr,
             flush=True,
         )
@@ -126,7 +126,7 @@ def main():
     try:
         for command in commands:
             require_database(child_env.get("DATABASE_URL", ""), name)
-            result = subprocess.run(command, env=child_env)
+            result = subprocess.run(command, env=child_env, check=False)
             if result.returncode:
                 exit_code = result.returncode
                 break

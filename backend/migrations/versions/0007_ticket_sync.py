@@ -2,7 +2,7 @@
 from alembic import op
 
 revision = "0007_ticket_sync"
-down_revision = "0006_full_document_v3"
+down_revision = None
 
 
 def upgrade():

@@ -1,88 +1,26 @@
-# Auditor Lab
+# iTop Tickets
 
-A local Windows development repo for the iTop AI Policy Auditor: a FastAPI backend,
-PostgreSQL database, and React/Vite frontend. The backend contains the pilot audit
-engine and policy-ingestion/compiler workflows (legacy, V2, and FULL_DOCUMENT_V3).
+Branch `remake-backend` berisi API FastAPI untuk login, sinkronisasi dan pencarian tiket. Buka [Swagger](http://127.0.0.1:8000/docs) untuk mencoba endpoint.
 
-## Prerequisites
+Lihat [panduan backend](backend/README.md) untuk instalasi, migrasi, worker dan pengujian.
 
-- Windows, PowerShell, and Docker Desktop with Docker Compose v2.
-- Python available to create/use `backend\venv` (the checked-in project scripts use
-  that existing environment).
-- Node.js and npm for the frontend.
-- Bedrock and iTop DEV credentials only for workflows that need those external
-  services. Keep credentials in local environment configuration; never commit them.
+## Jalankan di PowerShell
 
-## Start the local stack
-
-From the repository root, start PostgreSQL:
-
-```powershell
-docker compose up -d db
-```
-
-The root `compose.yaml` publishes PostgreSQL on `127.0.0.1:15432` by default and
-stores its data under the ignored `data\postgres\` directory. From `backend`,
-install dependencies and apply migrations:
+Dari root project dengan virtual environment dan `backend/.env` yang sudah tersedia, jalankan
 
 ```powershell
 Set-Location backend
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe -m alembic upgrade head
-.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Swagger is at <http://127.0.0.1:8000/docs>. Backend CLI tools are run from `backend` via `python -m app.cli.<tool>`. The ASGI module
-is `app.main:app` when the current directory is `backend`.
+Untuk instalasi baru atau migrasi, baca [panduan backend](backend/README.md) dulu.
 
-For a locked environment, install `backend\requirements.lock.txt` instead of the
-range-based `requirements.txt`. The lock was generated from the existing backend
-virtual environment; refresh it only after an intentional dependency change, and
-exclude editable/local packages.
+## Coba API dari Swagger
 
-In a second terminal, start the frontend:
+1. Buka `POST /auth/login` dan masukkan username serta password iTop. Login membutuhkan koneksi ke iTop.
+2. Salin nilai `access_token` ke **Authorize**. Cek identitas dengan `GET /auth/me`.
+3. Buka `GET /v2/tickets/inventory` untuk melihat tiket lokal semua kelas dan status per halaman. Coba `?status=pending&limit=10&page=1` atau `?has_attachment=true`.
+4. Masukkan nomor tiket lengkap di `GET /v2/tickets/inventory/by-ref/{ticket_ref}`, misalnya `R-700001`. Detail juga tersedia lewat `GET /v2/tickets/inventory/{ticket_id}` menggunakan ID lokal. Untuk isi jurnal, pakai `GET /v2/tickets/inventory/{ticket_id}/logs/{kind}` dengan `id` dari respons detail. Jurnal privat memerlukan izin.
+5. Jika ingin membaca langsung dari iTop, gunakan `GET /v2/tickets` untuk kelas UserRequest. Defaultnya `status=pending`, `limit=25`, dan `page=1`. Gunakan `GET /v2/tickets/{ref}` untuk satu tiket.
 
-```powershell
-Set-Location frontend
-npm.cmd ci
-npm.cmd run dev -- --host 127.0.0.1
-```
-
-Open <http://127.0.0.1:5173/>.
-
-## Tests
-
-From `backend`, run the isolated backend tests with:
-
-```powershell
-.\scripts\test_env.ps1
-```
-
-The runner uses a disposable `audit_t_*` database and removes it afterward. It
-requires the local PostgreSQL service and refuses unsafe base database settings.
-
-## Data, backup, and restore
-
-`data\` is local runtime state and ignored by Git except for `data\README.md` and
-`.gitkeep`. It contains the PostgreSQL bind mount, backups, diagnosis outputs, and
-temporary scripts. Read [`data/README.md`](data/README.md) for safe custom-format
-backup/restore guidance. Never use `docker compose down -v` or remove the database
-volume as part of routine cleanup. Keep separate backup copies off this machine.
-
-## Repository map
-
-- `backend\` — FastAPI, database access, Alembic migrations, policy compiler, tests.
-- `backend\app\` — ASGI app, database/environment helpers, integrations, policy packages, and CLI modules.
-- `backend\tests\fixtures\` — policy documents and expected compiler output used by tests.
-- `frontend\` — React/Vite application.
-- `docs\` — active V3/API/database references and archived historical documents;
-  see [`docs/README.md`](docs/README.md).
-- `data\` — ignored database, backup, and diagnosis runtime data.
-- `compose.yaml` — root-level PostgreSQL service.
-
-## Git and safety
-
-Work on the agreed project branch (`david`). Review `git status --short` before
-hand-off. Do not commit, push, or merge without the maintainer's explicit direction.
-Never commit secrets, database dumps, local data, virtual environments, or generated
-diagnosis output. Do not delete legacy database containers or volumes casually.
+Kalau inventory sudah terisi, data bisa langsung dibaca dengan token yang masih valid. Untuk menyegarkan data, jalankan `POST /v2/tickets/sync` lalu cek `GET /v2/tickets/sync/latest` atau `GET /v2/tickets/sync/{sync_id}`. Sinkronisasi pertama mengambil semua kelas yang didukung. Sinkronisasi berikutnya mengambil perubahan sejak sinkronisasi sukses terakhir dengan overlap lima menit dan memeriksa ulang penanda lampiran. Gunakan `full_refresh=true` hanya untuk memindai ulang semua tiket.
